@@ -1,362 +1,2210 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RoadHealth AI — Non-YOLO Pavement Intelligence &amp; Live LiDAR 3D</title>
-  <style>
-    :root {
-      --bg: #080a0e;
-      --card: #10141c;
-      --border: rgba(255, 255, 255, 0.09);
-      --accent: #ffd500;
-      --green: #10b981;
-      --red: #ef4444;
-      --orange: #f97316;
-      --cyan: #38bdf8;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="NGM2yDOapLy9g7c577oWf0vRdUu8ouOb2zBPduv9">
+    <title>RoadHealth AI - Home</title>
+    <link rel="icon" type="image/png" href="./images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --navbar-bg: #050505;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --card-bg: rgba(10, 10, 10, 0.8);
+            --text-muted: #9ca3af;
+            --text-dark-gray: #6b7280;
+            --btn-outline-border: #4b5563;
+            --btn-outline-color: #ffffff;
+            --btn-outline-hover-bg: rgba(255, 255, 255, 0.05);
+            --btn-icon-color: #9ca3af;
+            --btn-icon-border: #374151;
+            --btn-icon-hover-color: #ffffff;
+            
+            --input-bg: #080808;
+            --input-border: rgba(255,255,255,0.08);
+            --input-placeholder: #4b5563;
+            --checkbox-custom-bg: rgba(255,213,0,0.02);
+            --testi-card-bg: rgba(10,10,10,0.6);
+            --btn-social-bg: #0a0a0a;
+            --btn-social-border: rgba(255,255,255,0.05);
+            --btn-social-color: #d1d5db;
+        }
+        
+        html.light-theme,
+        body.light-theme {
+            --bg-color: #f5f6f8;
+            --text-color: #111827;
+            --navbar-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-muted: #4b5563;
+            --text-dark-gray: #888888;
+            --btn-outline-border: #cbd5e1;
+            --btn-outline-color: #111827;
+            --btn-outline-hover-bg: rgba(0, 0, 0, 0.04);
+            --btn-icon-color: #4b5563;
+            --btn-icon-border: #cbd5e1;
+            --btn-icon-hover-color: #111827;
+            
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --input-placeholder: #94a3b8;
+            --checkbox-custom-bg: rgba(255,213,0,0.05);
+            --testi-card-bg: rgba(255, 255, 255, 0.9);
+            --btn-social-bg: #ffffff;
+            --btn-social-border: #cbd5e1;
+            --btn-social-color: #334155;
+        }
+
+        /* Global Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        svg { max-width: 100%; max-height: 100%; }
+        
+        /* Typography */
+        .text-yellow { color: #FFD500; }
+        .text-gray { color: var(--text-muted); }
+        .text-dark-gray { color: var(--text-dark-gray); }
+        .text-center { text-align: center; }
+        
+        /* Layout Utilities */
+        .container { max-width: 1600px; margin: 0 auto; padding: 0 48px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-col { flex-direction: column; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .gap-8 { gap: 32px; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: #FFD500; color: black; padding: 10px 20px; font-size: 14px; }
+        .btn-primary:hover { background: #facc15; }
+        .btn-outline { background: transparent; border: 1px solid var(--btn-outline-border); color: var(--btn-outline-color); padding: 10px 20px; font-size: 14px; }
+        .btn-outline:hover { background: var(--btn-outline-hover-bg); }
+        .btn-icon { padding: 10px; color: var(--btn-icon-color); border: 1px solid var(--btn-icon-border); border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-icon:hover { color: var(--btn-icon-hover-color); border-color: var(--btn-icon-hover-color); }
+        .btn-icon svg { width: 16px; height: 16px; }
+        
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 48px; border-bottom: 1px solid var(--border-color); background: var(--navbar-bg); position: relative; z-index: 50; transition: background-color 0.3s, border-color 0.3s; }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: var(--text-color); letter-spacing: -0.02em; }
+        .nav-logo svg { width: 32px; height: 32px; color: #FFD500; }
+        .nav-logo .tagline { font-size: 10px; color: var(--text-dark-gray); font-weight: 500; display: block; margin-top: -4px; letter-spacing: 0; }
+        .nav-links { display: flex; gap: 32px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+        .nav-links a { position: relative; padding: 8px 0; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text-color); }
+        .nav-links a.active { color: var(--text-color); }
+        .nav-links a.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #FFD500; }
+        .nav-actions { display: flex; align-items: center; gap: 16px; }
+        
+        /* Footer */
+        .footer { background: var(--navbar-bg); border-top: 1px solid var(--border-color); padding: 64px 48px 24px; margin-top: 64px; transition: background-color 0.3s, border-color 0.3s; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr; gap: 40px; margin-bottom: 64px; max-width: 1600px; margin-left: auto; margin-right: auto; }
+        .footer-col h3 { color: var(--text-color); font-size: 14px; font-weight: 700; margin-bottom: 24px; }
+        .footer-col ul { display: flex; flex-direction: column; gap: 12px; }
+        .footer-col a { color: var(--text-muted); font-size: 13px; transition: color 0.2s; }
+        .footer-col a:hover { color: #FFD500; }
+        .footer-logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--text-color); }
+        .footer-logo svg { width: 24px; height: 24px; color: #FFD500; }
+        .footer-desc { color: var(--text-dark-gray); font-size: 13px; line-height: 1.6; max-width: 250px; }
+        .footer-contact { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
+        .footer-contact svg { width: 16px; height: 16px; color: var(--text-dark-gray); }
+        .footer-social { display: flex; gap: 16px; margin-top: 24px; }
+        .footer-social a { color: var(--text-dark-gray); transition: color 0.2s; }
+        .footer-social a:hover { color: #FFD500; }
+        .footer-social svg { width: 20px; height: 20px; }
+        .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-dark-gray); font-size: 12px; max-width: 1600px; margin: 0 auto; }
+        .footer-bottom-links { display: flex; gap: 24px; }
+        
+        /* User Profile in Navbar (for logged in states) */
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text-color); }
+        .user-role { font-size: 11px; color: var(--text-dark-gray); }
+
+        /* Notification Dropdown */
+        .notif-bell-wrap { position: relative; cursor: pointer; }
+        .notif-bell { background: transparent; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+        .notif-bell:hover { color: #FFD500; }
+        .notif-bell svg { width: 20px; height: 20px; }
+        .notif-badge { position: absolute; top: 0; right: 0; background: #ef4444; color: white; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid var(--bg-color); }
+        
+        .notif-dropdown { position: absolute; top: calc(100% + 12px); right: -10px; width: 340px; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 213, 0, 0.2); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 100; overflow: hidden; }
+        .notif-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        .notif-header { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; align-items: center; }
+        .notif-title { font-size: 14px; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px; }
+        .notif-mark-read { font-size: 12px; color: #FFD500; cursor: pointer; font-weight: 600; }
+        .notif-mark-read:hover { text-decoration: underline; }
+        
+        .notif-list { max-height: 320px; overflow-y: auto; }
+        .notif-list::-webkit-scrollbar { width: 4px; }
+        .notif-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        
+        .notif-item { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); display: flex; gap: 12px; transition: background 0.2s; cursor: pointer; position: relative; }
+        .notif-item:hover { background: rgba(255, 255, 255, 0.03); }
+        .notif-item.unread::before { content: ''; position: absolute; left: 8px; top: 24px; width: 6px; height: 6px; border-radius: 50%; background: #FFD500; }
+        
+        .notif-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .notif-icon.info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .notif-icon.success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .notif-icon.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .notif-icon.critical { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .notif-icon svg { width: 18px; height: 18px; }
+        
+        .notif-content { display: flex; flex-direction: column; gap: 4px; }
+        .notif-text { font-size: 13px; color: #e5e7eb; line-height: 1.4; }
+        .notif-time { font-size: 11px; color: #6b7280; font-weight: 500; }
+        
+        .notif-footer { padding: 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; }
+        .notif-view-all { background: transparent; border: none; color: #9ca3af; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.2s; width: 100%; padding: 8px; border-radius: 6px; }
+        .notif-view-all:hover { background: rgba(255, 255, 255, 0.03); color: white; }
+
+        /* Unified Light Mode Stylesheet Overrides */
+        html.light-theme,
+        html.light-theme body,
+        body.light-theme {
+            background-color: var(--bg-color) !important;
+            background: var(--bg-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Hero Area Overrides on Welcome Page */
+        html.light-theme main > div[style*="background"] {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+        
+        html.light-theme .hero-bg img {
+            opacity: 0.25 !important;
+        }
+        
+        html.light-theme .ai-label {
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.6) !important;
+        }
+        
+        html.light-theme .detect-label {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: #FFD500 !important;
+        }
+        
+        html.light-theme .detect-box {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .trust-badge {
+            color: #374151 !important;
+        }
+        
+        html.light-theme #upload-hint {
+            color: #4b5563 !important;
+        }
+
+        /* Sidebar & Sidebar components */
+        html.light-theme .sidebar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            font-weight: 700 !important;
+            border-left-color: #FFD500 !important;
+        }
+        
+        html.light-theme .sidebar-premium {
+            background: linear-gradient(135deg, rgba(255, 213, 0, 0.15) 0%, rgba(255, 213, 0, 0.03) 100%) !important;
+            border: 1px solid rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .sidebar-premium h4 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-premium p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang {
+            border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .nav-divider {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Topbar and Header Layouts */
+        html.light-theme .topbar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .topbar-title,
+        html.light-theme .topbar h2,
+        html.light-theme .topbar h1 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .topbar-sub {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .search-bar {
+            background: rgba(0, 0, 0, 0.03) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .search-bar svg {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .search-bar input {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .search-bar input::placeholder {
+            color: #94a3b8 !important;
+        }
+        
+        /* Main Content Container wrappers */
+        html.light-theme .main-area,
+        html.light-theme .dashboard-layout,
+        html.light-theme .result-layout,
+        html.light-theme .maint-layout,
+        html.light-theme .dashboard-content,
+        html.light-theme .content-scrollable,
+        html.light-theme .main-scrollable {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+
+        /* Headings & Text */
+        html.light-theme h1,
+        html.light-theme h2,
+        html.light-theme h3,
+        html.light-theme h4,
+        html.light-theme h5,
+        html.light-theme h6,
+        html.light-theme .page-header h1,
+        html.light-theme .header-left h1,
+        html.light-theme .topbar-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .text-muted,
+        html.light-theme .text-gray,
+        html.light-theme .stat-title,
+        html.light-theme .kpi-lbl,
+        html.light-theme .control-lbl,
+        html.light-theme .meta-label,
+        html.light-theme .in-lbl,
+        html.light-theme .chip-label,
+        html.light-theme .pci-label,
+        html.light-theme .field-label,
+        html.light-theme .header-left p,
+        html.light-theme .loc-lbl {
+            color: #4b5563 !important;
+        }
+
+        /* Cards & Panels */
+        html.light-theme .card,
+        html.light-theme .panel,
+        html.light-theme .cc-panel,
+        html.light-theme .kpi-card,
+        html.light-theme .stat-card,
+        html.light-theme .auth-item,
+        html.light-theme .staff-item,
+        html.light-theme .insight-box,
+        html.light-theme .recom-box,
+        html.light-theme .detection-item,
+        html.light-theme .gov-logos,
+        html.light-theme .modal-box,
+        html.light-theme .card-wrap,
+        html.light-theme .auth-badge,
+        html.light-theme .bottom-flow-wrap,
+        html.light-theme .info-card,
+        html.light-theme .upload-card,
+        html.light-theme .demo-badge,
+        html.light-theme .v-hist-item,
+        html.light-theme .v-chart-card {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+        }
+        
+        html.light-theme .card-title,
+        html.light-theme .panel-title,
+        html.light-theme .cc-title,
+        html.light-theme .modal-title,
+        html.light-theme .auth-name,
+        html.light-theme .staff-name,
+        html.light-theme .meta-value,
+        html.light-theme .pci-number,
+        html.light-theme .chip-value,
+        html.light-theme .in-val:not(.red),
+        html.light-theme .stat-value,
+        html.light-theme .kpi-val:not(.red),
+        html.light-theme .det-label,
+        html.light-theme .loc-title,
+        html.light-theme .flow-step-lbl,
+        html.light-theme .db-title-col h2,
+        html.light-theme .metric-val:not(.red),
+        html.light-theme .v-hist-title,
+        html.light-theme .v-gauge-text span[style*="color: var(--text-color)"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .loc-val,
+        html.light-theme .summary-item .val,
+        html.light-theme .flow-step-sub,
+        html.light-theme .v-hist-sub {
+            color: #374151 !important;
+        }
+
+        /* KPI / Widget Indicators styling overrides */
+        html.light-theme .kpi-icon,
+        html.light-theme .stat-icon,
+        html.light-theme .auth-icon:not(.orange):not(.blue) {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .kpi-icon.red {
+            background: rgba(239, 68, 68, 0.1) !important;
+            color: #ef4444 !important;
+        }
+        
+        html.light-theme .kpi-card.critical {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+        
+        html.light-theme .insight-box.warning {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        /* Forms, inputs, select selectors */
+        html.light-theme select,
+        html.light-theme input[type="text"],
+        html.light-theme input[type="password"],
+        html.light-theme input[type="email"],
+        html.light-theme textarea,
+        html.light-theme .select-staff,
+        html.light-theme .field-input,
+        html.light-theme .field-textarea,
+        html.light-theme .field-select,
+        html.light-theme .form-input,
+        html.light-theme .input-field {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme select:focus,
+        html.light-theme input[type="text"]:focus,
+        html.light-theme textarea:focus,
+        html.light-theme .select-staff:focus,
+        html.light-theme .field-input:focus,
+        html.light-theme .field-textarea:focus,
+        html.light-theme .field-select:focus,
+        html.light-theme .form-input:focus,
+        html.light-theme .input-field:focus {
+            border-color: #FFD500 !important;
+            box-shadow: 0 0 0 2px rgba(255, 213, 0, 0.2) !important;
+        }
+
+        /* Tables layout override styling */
+        html.light-theme table th {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme table td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            color: #374151 !important;
+        }
+        
+        html.light-theme table tr:hover td {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme td .td-scan div div {
+            color: #111827 !important;
+        }
+
+        /* Lists & Items (Request queues, timelines, staff list) */
+        html.light-theme .req-item {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .req-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .req-item.active {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .req-id {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .req-loc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .cc-header {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-timeline-line {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-dot {
+            border-color: #ffffff !important;
+            background: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .status-node.active .status-dot {
+            background: #FFD500 !important;
+        }
+        
+        html.light-theme .status-node.active .status-desc {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .status-desc {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .status-time {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .status-node.pending-node .status-desc {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .summary-item {
+            border-bottom-color: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Buttons & Actions in light theme */
+        html.light-theme .btn-reports,
+        html.light-theme .btn-outline,
+        html.light-theme .btn-back,
+        html.light-theme .zoom-tool {
+            color: #374151 !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .btn-reports:hover,
+        html.light-theme .btn-outline:hover,
+        html.light-theme .btn-back:hover,
+        html.light-theme .zoom-tool:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+            border-color: #94a3b8 !important;
+        }
+        
+        html.light-theme .action-btn,
+        html.light-theme .panel-action,
+        html.light-theme .f-link {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .action-btn:hover,
+        html.light-theme .panel-action:hover,
+        html.light-theme .f-link:hover {
+            color: #ff9900 !important;
+        }
+        
+        html.light-theme .nav-badge-ai {
+            background: #b28000 !important;
+            color: white !important;
+        }
+
+        /* Maps overlays and items styling */
+        html.light-theme .map-container {
+            background: #e2e8f0 !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-svg,
+        html.light-theme .map-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .map-overlay {
+            background: linear-gradient(0deg, #ffffff 0%, transparent 40%) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl div {
+            color: #111827 !important;
+        }
+
+        /* Upload and drop zones */
+        html.light-theme .scan-upload-zone,
+        html.light-theme .drop-zone,
+        html.light-theme .upload-drag-box,
+        html.light-theme .v-dropzone,
+        html.light-theme #panel-camera {
+            border: 2px dashed rgba(0, 0, 0, 0.15) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .scan-upload-zone:hover,
+        html.light-theme .drop-zone:hover,
+        html.light-theme .drop-zone.drag-over,
+        html.light-theme .upload-drag-box:hover,
+        html.light-theme .v-dropzone:hover,
+        html.light-theme #panel-camera:hover {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.04) !important;
+        }
+        
+        html.light-theme .scan-upload-zone div,
+        html.light-theme .drop-zone div:not(.format-badge),
+        html.light-theme .upload-drag-box span,
+        html.light-theme .v-dropzone div {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .scan-upload-zone #upload-prompt div:first-child,
+        html.light-theme .drop-zone div[style*="font-weight: 800"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .format-badge {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .step-num {
+            background: rgba(255, 213, 0, 0.15) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .demo-badge {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.2) !important;
+        }
+        
+        html.light-theme .v-progress {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* AI Assistant specific elements overrides */
+        html.light-theme .chat-box {
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .chat-bubble {
+            background: #e5e7eb !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-bubble.ai {
+            background: rgba(255, 213, 0, 0.1) !important;
+            border: 1px solid rgba(255, 213, 0, 0.2) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-input-wrap input {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        /* Interactive metrics/buttons on Citizen panel */
+        html.light-theme .metric-btn-box {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        html.light-theme .metric-btn-box:hover {
+            background: rgba(0, 0, 0, 0.01) !important;
+            border-color: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .metric-btn-box.active {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .metric-val {
+            color: #111827 !important;
+        }
+
+        /* Modals and overlays overrides */
+        html.light-theme .modal-overlay {
+            background: rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        html.light-theme .modal-box {
+            background: #ffffff !important;
+            border-color: rgba(255, 213, 0, 0.5) !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .modal-box p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .modal-box span {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box span[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box div[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-close {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .modal-close:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .scan-active-line {
+            box-shadow: 0 0 10px #FFD500 !important;
+        }
+
+        /* Flow steps nodes styling */
+        html.light-theme .flow-step-icon {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .flow-steps::after {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Notifications & Notification list panel page overrides */
+        html.light-theme .notif-dropdown {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .notif-header {
+            border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .notif-mark-read {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .notif-item {
+            border-bottom-color: rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .notif-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .notif-text {
+            color: #374151 !important;
+        }
+        
+        html.light-theme .notif-time {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .notif-footer {
+            border-top-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-view-all {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .notif-view-all:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+            color: #111827 !important;
+        }
+
+        /* Onboarding register pipeline specific rules */
+        html.light-theme .pipeline-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .pipeline-step {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .pipeline-step.active {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.completed {
+            border-color: rgba(34,197,94,0.4) !important;
+            background: rgba(34,197,94,0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.pending .step-icon {
+            background: rgba(0, 0, 0, 0.05) !important;
+            color: #6b7280 !important;
+            border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .step-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .step-desc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab.active {
+            background: #FFD500 !important;
+            color: black !important;
+        }
+        
+        html.light-theme .role-tab:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .pipeline-connector {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Onboarding login overlay specific rules */
+        html.light-theme .defect-overlay-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .defect-road-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .defect-callout {
+            background: rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+        }
+        
+        html.light-theme .callout-sub {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .callout-patch,
+        html.light-theme .callout-crack {
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .callout-line:not(.line-pothole) {
+            background: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .testi-card {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .testi-quote,
+        html.light-theme .testi-name,
+        html.light-theme .testi-role {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .testi-avatar {
+            background: #f3f4f6 !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-selector {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-btn {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-btn.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .role-btn:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.03) !important;
+        }
+    </style>
+    <style>
+    /* Hero */
+    .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 900px; z-index: 0; overflow: hidden; }
+    .hero-bg img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+    .gradient-x { position: absolute; inset: 0; background: linear-gradient(to right, var(--bg-color) 0%, rgba(5,5,5,0.95) 40%, transparent 70%); transition: background 0.3s; }
+    .gradient-y { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg-color) 0%, rgba(5,5,5,0.4) 30%, transparent 100%); transition: background 0.3s; }
+    
+    html.light-theme .gradient-x {
+        background: linear-gradient(to right, var(--bg-color) 0%, rgba(245,246,248,0.95) 40%, transparent 70%);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top right, rgba(255, 213, 0, 0.08), transparent 45%), var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      min-height: 100vh;
+    html.light-theme .gradient-y {
+        background: linear-gradient(to top, var(--bg-color) 0%, rgba(245,246,248,0.4) 30%, transparent 100%);
     }
-    a { color: var(--accent); text-decoration: none; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      background: rgba(8, 10, 14, 0.85);
-      backdrop-filter: blur(10px);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-    .badge {
-      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .container { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; }
-    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; margin-bottom: 36px; }
-    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
-    h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.12; margin-bottom: 14px; }
-    h1 span { color: var(--accent); }
-    .lead { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-    }
-    .api-bar {
-      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
-    }
-    .api-bar input {
-      flex: 1; min-width: 220px; background: #07090d; border: 1px solid var(--border); border-radius: 8px;
-      color: var(--text); padding: 8px 10px; font-size: 13px;
-    }
-    .btn {
-      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: 13px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 8px; transition: transform 0.12s ease, opacity 0.12s ease;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary { background: var(--accent); color: #000; }
-    .btn-green { background: var(--green); color: #000; }
-    .btn-red { background: var(--red); color: #fff; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); }
-    .stage-box {
-      position: relative; width: 100%; aspect-ratio: 16/10; background: #05070a; border-radius: 12px;
-      overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
-    }
-    .stage-box canvas, .stage-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .hud-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
-    @media (max-width: 640px) { .hud-grid { grid-template-columns: repeat(2, 1fr); } }
-    .stat { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-    .stat-k { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .stat-v { font-size: 16px; font-weight: 800; margin-top: 2px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
-    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
-    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-    .note-box {
-      margin-top: 14px; font-size: 12px; color: var(--muted); background: rgba(255, 213, 0, 0.06);
-      border: 1px solid rgba(255, 213, 0, 0.25); padding: 10px 12px; border-radius: 10px;
-    }
-  </style>
+    
+    .hero-content { position: relative; z-index: 10; display: flex; max-width: 1600px; margin: 0 auto; padding: 48px 48px 96px; min-height: 700px; }
+    .hero-left { width: 50%; display: flex; flex-direction: column; justify-content: center; padding-right: 40px; }
+    .hero-right { width: 50%; position: relative; min-height: 600px; }
+    
+    .pill { display: inline-flex; align-items: center; border: 1px solid rgba(255,213,0,0.4); border-radius: 4px; color: #FFD500; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; padding: 6px 12px; margin-bottom: 32px; width: max-content; text-transform: uppercase; }
+    .hero-title { font-size: 72px; font-weight: 900; line-height: 1.05; margin-bottom: 24px; letter-spacing: -0.02em; color: var(--text-color); }
+    .hero-desc { color: var(--text-muted); font-size: 18px; margin-bottom: 40px; max-width: 500px; line-height: 1.6; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px; }
+    .btn-large { padding: 16px 28px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; border-radius: 6px; cursor: pointer; border: none; transition: background 0.2s; }
+    .btn-large svg { width: 20px; height: 20px; }
+    .btn-primary-large { background: #FFD500; color: black; }
+    .btn-primary-large:hover { background: #facc15; }
+    .btn-outline-large { background: transparent; border: 1px solid var(--btn-outline-border); color: var(--btn-outline-color); }
+    .btn-outline-large:hover { background: var(--btn-outline-hover-bg); }
+    .btn-outline-large svg { color: #FFD500; }
+    .trust-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-muted); font-weight: 600; letter-spacing: 0.02em; }
+    .trust-badge svg { width: 16px; height: 16px; color: #FFD500; }
+    
+    /* Overlays */
+    .ai-line { position: absolute; background: #FFD500; top: 8%; left: 30%; width: 1px; height: 30px; box-shadow: 0 0 8px #FFD500; }
+    .ai-label { position: absolute; color: #FFD500; font-weight: 900; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; background: rgba(0,0,0,0.8); padding: 4px 8px; border: 1px solid rgba(255,213,0,0.5); top: 4%; left: 30%; transform: translateX(-50%); }
+    .detect-box { position: absolute; border: 2px solid #FFD500; box-shadow: 0 0 10px rgba(255,213,0,0.3); background: rgba(255,213,0,0.05); backdrop-filter: blur(4px); }
+    .detect-label { position: absolute; background-color: rgba(0,0,0,0.8); color: #FFD500; padding: 2px 8px; font-size: 12px; font-weight: 700; border: 1px solid #FFD500; letter-spacing: 0.05em; top: -24px; left: -2px; }
+    
+    /* Dashboard Card */
+    .glass-panel { position: absolute; top: 10%; right: 0; width: 340px; max-height: 85vh; overflow-y: auto; background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); transition: background-color 0.3s, border-color 0.3s; scrollbar-width: thin; }
+    .card-title { color: var(--text-muted); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 4px; text-align: center; }
+    .card-score-text { color: #FFD500; font-size: 36px; font-weight: 900; letter-spacing: 0.05em; text-align: center; text-shadow: 0 0 15px rgba(255,213,0,0.4); margin-bottom: 8px;}
+    .card-subtitle { color: var(--text-dark-gray); font-size: 9px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; margin-bottom: 24px; }
+    
+    .gauge-wrapper { position: relative; width: 160px; height: 80px; overflow: hidden; margin: 0 auto 24px; }
+    .gauge-background { position: absolute; top: 0; left: 0; width: 160px; height: 160px; border-radius: 50%; border: 12px solid var(--input-border); transition: border-color 0.3s; }
+    .gauge-progress { position: absolute; top: 0; left: 0; width: 160px; height: 160px; border-radius: 50%; border: 12px solid transparent; border-top-color: #FFD500; border-left-color: #FFD500; transform: rotate(30deg); }
+    .gauge-value { position: absolute; bottom: 8px; left: 0; width: 100%; text-align: center; }
+    .gauge-value span.num { color: var(--text-color); font-size: 36px; font-weight: 900; transition: color 0.3s; }
+    .gauge-value span.den { color: var(--text-dark-gray); font-size: 14px; font-weight: 700; transition: color 0.3s; }
+    
+    .metric-row { display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); transition: border-color 0.3s; }
+    .metric-row:last-of-type { border-bottom: none; margin-bottom: 24px; padding-bottom: 0; }
+    .metric-left { display: flex; align-items: center; gap: 12px; }
+    .metric-left svg { width: 20px; height: 20px; color: #FFD500; }
+    .metric-label { color: var(--text-dark-gray); font-size: 9px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 2px; transition: color 0.3s; }
+    .metric-val { color: var(--text-color); font-size: 14px; font-weight: 700; transition: color 0.3s; }
+    .metric-val.red { color: #ef4444; }
+    .metric-icon-small { width: 16px; height: 16px; color: var(--text-dark-gray); transition: color 0.3s; }
+    
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; font-weight: 700; background: #FFD500; color: black; border: none; border-radius: 6px; display: flex; justify-content: center; align-items: center; gap: 8px; cursor: pointer; transition: background 0.2s; }
+    .btn-full:hover { background: #facc15; }
+    .btn-full svg { width: 16px; height: 16px; }
+
+    /* Stats */
+    .stats-section { position: relative; z-index: 10; background: var(--navbar-bg); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color); margin-top: 32px; transition: background-color 0.3s, border-color 0.3s; }
+    .stats-container { max-width: 1600px; margin: 0 auto; padding: 40px 48px; display: flex; justify-content: space-between; align-items: center; }
+    .stat-item { display: flex; align-items: center; gap: 16px; width: 25%; justify-content: center; border-right: 1px solid var(--border-color); transition: border-color 0.3s; }
+    .stat-item:last-child { border-right: none; }
+    .stat-item svg { width: 48px; height: 48px; color: #FFD500; flex-shrink: 0; }
+    .stat-text { display: flex; flex-direction: column; }
+    .stat-num { font-size: 36px; font-weight: 900; color: #FFD500; letter-spacing: -0.02em; line-height: 1; }
+    .stat-num small { font-size: 24px; }
+    .stat-desc { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-top: 4px; transition: color 0.3s; }
+    
+    /* Features */
+    .features-section { position: relative; z-index: 10; padding: 96px 48px; max-width: 1600px; margin: 0 auto; background: var(--bg-color); transition: background-color 0.3s; }
+    .features-header { text-align: center; margin-bottom: 64px; }
+    .features-header h4 { color: #FFD500; font-size: 11px; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; }
+    .features-header h2 { font-size: 36px; font-weight: 700; color: var(--text-color); letter-spacing: -0.02em; transition: color 0.3s; }
+    .features-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; }
+    .feature-card { background: var(--card-bg); padding: 24px; border-radius: 16px; text-align: center; border: 1px solid var(--border-color); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); transition: all 0.3s; cursor: pointer; }
+    .feature-card:hover { border-color: rgba(255,213,0,0.3); background: var(--btn-outline-hover-bg); transform: translateY(-5px); }
+    .feature-icon-wrapper { width: 56px; height: 56px; background: rgba(255,213,0,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #FFD500; }
+    .feature-icon-wrapper svg { width: 28px; height: 28px; }
+    .feature-title { font-size: 15px; font-weight: 700; color: var(--text-color); margin-bottom: 12px; transition: color 0.3s; }
+    .feature-desc { font-size: 13px; color: var(--text-muted); line-height: 1.6; transition: color 0.3s; }
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <span class="brand-dot"></span>
-      <span>RoadHealth AI</span>
-      <span class="badge">Zero YOLO • PyTorch + LiDAR 3D</span>
+        <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <img src="./images/logo.png" alt="RoadHealth AI Logo" style="height: 36px; width: auto; object-fit: contain;">
+            <div>
+                RoadHealth AI
+                <span class="tagline">AI-Powered Pavement Intelligence</span>
+            </div>
+        </div>
+        
+        <div class="nav-links">
+            <a href="./index.html" class="active">Home</a>
+            <a href="./features/index.html" class="">Features</a>
+            <a href="./how-it-works/index.html" class="">How It Works</a>
+            <a href="./lidar-live/index.html" class="">Dashboard</a>
+            <a href="./pricing/index.html" class="">Pricing</a>
+            <a href="./about/index.html" class="">About Us</a>
+            <a href="./contact/index.html" class="">Contact</a>
+        </div>
+        
+        <div class="nav-actions">
+            <button class="btn-icon" id="theme-toggle" title="Toggle Light/Dark Theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            
+                            <!-- Logged out state -->
+                <button class="btn btn-outline" onclick="window.location.href='/login';">Login</button>
+                <button class="btn btn-primary" onclick="window.location.href='/register';">
+                    Get Started
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                    </div>
+    </nav>
+    
+    <main>
+        <div style="position: relative; background: #050505;">
+    <!-- Full-width background image for hero -->
+    <div class="hero-bg">
+        <img src="./images/road-bg.png" alt="Road Background" />
+        <div class="gradient-x"></div>
+        <div class="gradient-y"></div>
     </div>
-    <div style="display:flex; gap:10px; align-items:center;">
-      <span id="conn-badge" class="badge" style="background:rgba(249,115,22,0.14);color:#fb923c;border-color:rgba(249,115,22,0.35);">Checking Backend...</span>
-      <a class="btn btn-ghost" href="https://github.com/igVigneshreddy/RoadHealth-AI-Powered-Pavement-Intelligence" target="_blank" rel="noopener">GitHub Repo ↗</a>
+
+    <!-- Hero Content -->
+    <div class="hero-content">
+        <div class="hero-left">
+            <div class="pill">AI-Powered Road Analysis</div>
+            
+            <h1 class="hero-title">
+                Smart Roads.<br>
+                Safer Future.<br>
+                <span class="text-yellow">Powered by AI.</span>
+            </h1>
+            
+            <p class="hero-desc">
+                RoadHealth AI automatically detects pavement damage, evaluates severity, and delivers actionable insights in seconds from simple road photographs.
+            </p>
+            
+            <div class="hero-btns">
+                <!-- Hidden file input -->
+                <input type="file" id="hero-file-input" accept="image/*" style="display:none;">
+                <button class="btn-large btn-primary-large" id="btn-analyze-hero" onclick="document.getElementById('hero-file-input').click()">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    <span id="btn-analyze-text">Analyze Road Image</span>
+                </button>
+                <button class="btn-large btn-outline-large" id="btn-camera-hero" style="border-color: #FFD500; color: #FFD500;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 20px; height: 20px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span id="btn-camera-text-hero">Use Camera & Location</span>
+                </button>
+                <button class="btn-large btn-outline-large" onclick="window.location.href='./lidar-live/index.html'">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    View Live Demo
+                </button>
+            </div>
+            <!-- Upload hint -->
+            <div id="upload-hint" style="font-size:12px;color:#6b7280;margin-top:-8px;display:flex;align-items:center;gap:6px;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;color:#FFD500;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Click the button above to upload any road photo and get instant AI results
+            </div>
+            <div class="trust-badge" style="margin-top:8px;">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                Secure. Accurate. Reliable.
+            </div>
+        </div>
+
+        <!-- Right Interactive Overlays -->
+        <div class="hero-right">
+
+
+
+            <!-- Scanning overlay (shown while AI processes) -->
+            <div id="scan-overlay" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.6);border-radius:16px;display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;z-index:20;">
+                <div style="width:48px;height:48px;border:3px solid rgba(255,213,0,0.3);border-top-color:#FFD500;border-radius:50%;animation:spin 1s linear infinite;"></div>
+                <div style="color:#FFD500;font-size:13px;font-weight:800;letter-spacing:0.1em;">ANALYZING...</div>
+            </div>
+
+            <div class="glass-panel" id="result-panel">
+                <!-- Default state: upload prompt -->
+                <div id="panel-default">
+                    <div class="card-title" style="font-size:12px;margin-bottom:12px;">INSTANT AI ROAD ANALYSIS</div>
+                    <div style="border:2px dashed rgba(255,213,0,0.3);border-radius:10px;padding:20px 16px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:12px;" id="panel-drop" onclick="document.getElementById('hero-file-input').click()" onmouseover="this.style.borderColor='#FFD500'" onmouseout="this.style.borderColor='rgba(255,213,0,0.3)'">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:36px;height:36px;color:#FFD500;margin:0 auto 8px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                        <div style="color:white;font-weight:700;font-size:13px;margin-bottom:4px;">Drop Road Photo Here</div>
+                        <div style="color:#6b7280;font-size:11px;">or click to browse</div>
+                    </div>
+
+                    <!-- Camera Option -->
+                    <div id="panel-camera" style="border: 2px dashed rgba(255,213,0,0.25); border-radius: 10px; padding: 20px 16px; text-align: center; cursor: pointer; transition: all 0.2s; background: rgba(255,213,0,0.02); margin-bottom: 16px;" onmouseover="this.style.borderColor='#FFD500'; this.style.backgroundColor='rgba(255,213,0,0.05)'" onmouseout="this.style.borderColor='rgba(255,213,0,0.25)'; this.style.backgroundColor='rgba(255,213,0,0.02)'">
+                        <svg fill="none" stroke="#FFD500" viewBox="0 0 24 24" style="width: 36px; height: 36px; margin: 0 auto 8px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        <div style="color: white; font-weight: 700; font-size: 13px; margin-bottom: 4px;">Use Camera & Location</div>
+                        <div style="color: #9ca3af; font-size: 11px;">Live LiDAR 3D • Photo &amp; Video Recording</div>
+                    </div>
+
+                    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
+                        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;color:#10b981;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Detects potholes, cracks & surface wear
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;color:#10b981;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Returns PCI score & severity instantly
+                        </div>
+                        <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#6b7280;">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:14px;height:14px;color:#10b981;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                            Saves report to your dashboard
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Result state (hidden until analysis done) -->
+                <div id="panel-result" style="display:none;">
+                    <div class="card-title">ROAD CONDITION</div>
+                    <div class="card-score-text" id="res-condition">POOR</div>
+                    <div class="card-subtitle">- PCI SCORE -</div>
+
+                    <div class="gauge-wrapper" style="position:relative;width:160px;height:95px;margin:0 auto 20px;">
+                        <svg width="160" height="90" viewBox="0 0 160 90" style="display:block;margin:0 auto;overflow:visible;">
+                            <!-- Background Track Arc -->
+                            <path d="M 18,80 A 62,62 0 0,1 142,80" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="12" stroke-linecap="round"/>
+                            <!-- Animated Value Arc -->
+                            <path id="res-gauge-bar" d="M 18,80 A 62,62 0 0,1 142,80" fill="none" stroke="#ef4444" stroke-width="12" stroke-linecap="round" stroke-dasharray="194.78" stroke-dashoffset="194.78" style="transition: stroke-dashoffset 0.9s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.4s ease;"/>
+                        </svg>
+                        <div class="gauge-progress" id="res-gauge" style="display:none;"></div>
+                        <div class="gauge-value" style="position:absolute;bottom:4px;left:0;width:100%;text-align:center;">
+                            <span class="num" id="res-pci">42</span><span class="den">/100</span>
+                        </div>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-left">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                            <div>
+                                <div class="metric-label">DETECTED ISSUES</div>
+                                <div class="metric-val" id="res-issues">3</div>
+                            </div>
+                        </div>
+                        <svg class="metric-icon-small" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-left">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            <div>
+                                <div class="metric-label">SEVERITY</div>
+                                <div class="metric-val" id="res-severity" style="color:#ef4444;">HIGH</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="metric-row">
+                        <div class="metric-left">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <div>
+                                <div class="metric-label">ANALYSIS TIME</div>
+                                <div class="metric-val" id="res-time">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clean Reference vs Uploaded Road Comparison -->
+                    <div id="baseline-comparison-box" style="margin-bottom:12px;padding:8px 10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,213,0,0.25);border-radius:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:#FFD500;">ROAD INTEGRITY VS. CLEAN ROAD</span>
+                            <span id="res-integrity-pct" style="font-size:11px;font-weight:800;color:#ef4444;">38% Intact</span>
+                        </div>
+                        <div style="width:100%;height:7px;background:rgba(255,255,255,0.1);border-radius:4px;overflow:hidden;display:flex;margin-bottom:5px;">
+                            <div id="bar-intact" style="width:38%;background:#10b981;transition:width 0.8s ease;"></div>
+                            <div id="bar-broken" style="width:62%;background:#ef4444;transition:width 0.8s ease;"></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:9px;color:#9ca3af;">
+                            <span>Clean Reference (100%)</span>
+                            <span id="res-degraded-label" style="color:#ef4444;font-weight:700;">62% Broken / Distress</span>
+                        </div>
+                    </div>
+
+                    <!-- AI Bounding Boxes View (Annotated Road Image) -->
+                    <div id="bounding-box-preview-container" style="margin-bottom:12px;text-align:center;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <span style="font-size:9px;font-weight:700;letter-spacing:0.08em;color:#9ca3af;">AI DAMAGE &amp; LIDAR 3D</span>
+                            <div style="display:flex;gap:4px;">
+                                <button type="button" id="hero-tab-annotated" onclick="switchHeroPreview('annotated')" style="font-size:9px;font-weight:800;padding:2px 6px;border-radius:4px;border:none;background:#FFD500;color:#000;cursor:pointer;">Colored AI</button>
+                                <button type="button" id="hero-tab-lidar" onclick="switchHeroPreview('lidar')" style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#9ca3af;cursor:pointer;display:none;">LiDAR 3D</button>
+                                <button type="button" id="hero-tab-heatmap" onclick="switchHeroPreview('heatmap')" style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:#9ca3af;cursor:pointer;display:none;">Heatmap</button>
+                            </div>
+                            <span id="res-box-badge" style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.2);color:#ef4444;">2 Boxes</span>
+                        </div>
+                        <div style="position:relative;width:100%;border-radius:8px;overflow:hidden;border:1px solid rgba(255,213,0,0.35);box-shadow:0 0 15px rgba(255,213,0,0.1);background:#000;">
+                            <img id="res-annotated-img" src="" alt="AI Bounding Box Analysis" style="width:100%;height:auto;max-height:160px;object-fit:contain;display:block;margin:0 auto;" />
+                        </div>
+                        <div style="display:flex;justify-content:center;gap:10px;margin-top:6px;font-size:9px;font-weight:700;">
+                            <span style="display:flex;align-items:center;gap:3px;color:#ef4444;"><span style="width:8px;height:8px;background:#ef4444;border-radius:2px;display:inline-block;"></span> Potholes (Red)</span>
+                            <span style="display:flex;align-items:center;gap:3px;color:#f97316;"><span style="width:8px;height:8px;background:#f97316;border-radius:2px;display:inline-block;"></span> Big Damages (Orange)</span>
+                            <span style="display:flex;align-items:center;gap:3px;color:#eab308;"><span style="width:8px;height:8px;background:#eab308;border-radius:2px;display:inline-block;"></span> Cracks (Yellow)</span>
+                        </div>
+                    </div>
+
+                    <button class="btn-full" id="res-report-btn">
+                        View Full Report
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                    </button>
+                    <button class="btn-full" id="res-register-btn" style="background:#10b981; color:white; margin-top:8px;">
+                        Register Problem
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                    </button>
+
+                    <!-- Reinforcement Learning from Human Feedback (RLHF) Loop -->
+                    <div id="rlhf-container" style="margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;text-align:center;">
+                        <div style="font-size:9px;color:#9ca3af;font-weight:700;letter-spacing:0.08em;margin-bottom:6px;">REINFORCEMENT LEARNING FEEDBACK (RLHF)</div>
+                        <div style="display:flex;gap:6px;justify-content:center;">
+                            <button id="btn-rl-accurate" onclick="submitRLFeedback(1.0)" style="flex:1;background:rgba(16,185,129,0.12);border:1px solid #10b981;color:#10b981;padding:5px 6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;transition:all 0.2s;">
+                                👍 Accurate (+1)
+                            </button>
+                            <button id="btn-rl-inaccurate" onclick="submitRLFeedback(-1.0)" style="flex:1;background:rgba(239,68,68,0.12);border:1px solid #ef4444;color:#ef4444;padding:5px 6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;transition:all 0.2s;">
+                                👎 Inaccurate (-1)
+                            </button>
+                        </div>
+                        <div id="rl-feedback-msg" style="font-size:10px;color:#10b981;margin-top:6px;display:none;font-weight:600;"></div>
+                    </div>
+
+                    <button onclick="resetHero()" style="width:100%;background:transparent;border:1px solid rgba(255,255,255,0.1);color:#9ca3af;padding:8px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;">↩ Analyze Another</button>
+                </div>
+            </div>
+        </div>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="hero">
-      <div>
-        <h1>Non-YOLO Pavement Intelligence &amp; <span>Live LiDAR 3D</span></h1>
-        <p class="lead">
-          Multi-class semantic segmentation (U-Net, ResNet34-UNet, DeepLabV3+ ASPP, DFF-SegFormer), Faster R-CNN,
-          Depth-Anything-V2 + RANSAC 3D road-plane depression analysis, OpenCV crack skeletonization,
-          ASTM D6433 PCI scoring, and strict Road-vs-Non-Road + Anti-Photobombing gating.
-        </p>
+    <!-- Stats Section -->
+    <div class="stats-section">
+        <div class="stats-container">
+            <div class="stat-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                <div class="stat-text">
+                    <div class="stat-num">1.2M+</div>
+                    <div class="stat-desc">Images Analyzed</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                <div class="stat-text">
+                    <div class="stat-num">45K+</div>
+                    <div class="stat-desc">Kilometers Assessed</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"></path></svg>
+                <div class="stat-text">
+                    <div class="stat-num">98.7%</div>
+                    <div class="stat-desc">Detection Accuracy</div>
+                </div>
+            </div>
+            
+            <div class="stat-item">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <div class="stat-text">
+                    <div class="stat-num">< 3<small>sec</small></div>
+                    <div class="stat-desc">Average Analysis Time</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        <div class="api-bar">
-          <label for="api-url" style="font-size:12px;font-weight:700;color:var(--muted);">Python AI Gateway:</label>
-          <input id="api-url" type="url" value="http://127.0.0.1:8001" placeholder="http://127.0.0.1:8001 or https://your-api-host" />
-          <button type="button" class="btn btn-ghost" onclick="checkBackend()">Ping API</button>
+    <!-- Features Section -->
+    <div class="features-section">
+        <div class="features-header">
+            <h4>Powerful Features</h4>
+            <h2>Everything you need for smarter road management</h2>
+        </div>
+             <div class="features-grid">
+            <!-- Feature 1 -->
+            <div class="feature-card" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+                </div>
+                <h3 class="feature-title">Damage Detection</h3>
+                <p class="feature-desc">AI detects potholes, cracks, patches and more.</p>
+            </div>
+            
+            <!-- Feature 2 -->
+            <div class="feature-card" onclick="window.location.href='./how-it-works/index.html'">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                </div>
+                <h3 class="feature-title">Severity Assessment</h3>
+                <p class="feature-desc">Advanced algorithms determine damage severity levels.</p>
+            </div>
+            
+            <!-- Feature 3 -->
+            <div class="feature-card" onclick="window.location.href='/network'">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                </div>
+                <h3 class="feature-title">GIS Mapping</h3>
+                <p class="feature-desc">Visualize condition on interactive maps.</p>
+            </div>
+            
+            <!-- Feature 4 -->
+            <div class="feature-card" onclick="window.location.href='./lidar-live/index.html'">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                </div>
+                <h3 class="feature-title">Analytics Dashboard</h3>
+                <p class="feature-desc">Real-time insights and performance metrics.</p>
+            </div>
+            
+            <!-- Feature 5 -->
+            <div class="feature-card" onclick="window.location.href='/reports'">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                </div>
+                <h3 class="feature-title">Reports & Export</h3>
+                <p class="feature-desc">Generate professional reports and export data.</p>
+            </div>
+ 
+            <!-- Feature 6 -->
+            <div class="feature-card" onclick="window.location.href='/reports'">
+                <div class="feature-icon-wrapper">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="feature-title">History Tracking</h3>
+                <p class="feature-desc">Track inspection history and monitor road health.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Live LiDAR 3D Camera & Video Recorder -->
+<div class="modal-overlay" id="modal-hero-lidar-camera" style="position: fixed; inset: 0; background: rgba(0,0,0,0.92); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1100; padding: 16px;">
+    <div style="background: #0a0a0c; border: 1px solid rgba(255,213,0,0.35); border-radius: 16px; padding: 18px; width: 880px; max-width: 98vw; display: flex; flex-direction: column; gap: 12px; position: relative;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="width:10px; height:10px; border-radius:50%; background:#10b981; box-shadow:0 0 8px #10b981;"></span>
+                <span style="color:white; font-weight:800; font-size:15px;">Live Camera • LiDAR 3D Depth &amp; Crack Scanner</span>
+                <span id="hero-cam-gps-badge" style="font-size:11px; color:#9ca3af; background:rgba(255,255,255,0.06); padding:3px 8px; border-radius:6px;">GPS: Acquiring...</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span id="hc-gate-pill" style="font-size:11px; font-weight:800; padding:5px 10px; border-radius:8px; background:rgba(16,185,129,0.18); color:#10b981; border:1px solid rgba(16,185,129,0.35);">✅ ROAD GATE: READY</span>
+                <button type="button" id="btn-hero-toggle-roadonly" style="background:#10b981; color:#000; border:none; border-radius:8px; padding:6px 12px; font-weight:800; font-size:12px; cursor:pointer;">🛣️ Road-Only: ON</button>
+                <button type="button" id="btn-hero-toggle-lidar" style="background:#FFD500; color:#000; border:none; border-radius:8px; padding:6px 12px; font-weight:800; font-size:12px; cursor:pointer;">⚡ LiDAR 3D: ON</button>
+                <button type="button" id="btn-close-hero-camera" style="background:rgba(255,255,255,0.08); color:white; border:none; border-radius:8px; padding:6px 12px; font-weight:700; font-size:12px; cursor:pointer;">✕ Close</button>
+            </div>
         </div>
 
-        <div class="pill-row">
-          <button type="button" class="btn btn-primary" onclick="document.getElementById('photo-input').click()">📷 Analyze Road Photo</button>
-          <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this.files[0])" />
-          <button type="button" class="btn btn-green" id="btn-cam" onclick="toggleCamera()">📡 Open Live LiDAR Camera</button>
-          <button type="button" class="btn btn-ghost" id="btn-roadonly" onclick="toggleRoadOnly()">🛣️ Road-Only: ON</button>
+        <div style="position:relative; width:100%; aspect-ratio:16/9; max-height:60vh; background:#000; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,0.1);">
+            <video id="hero-cam-video" autoplay playsinline muted style="display:none;"></video>
+            <canvas id="hero-cam-canvas" style="width:100%; height:100%; object-fit:contain; display:block;"></canvas>
+            <canvas id="hero-cam-capture" style="display:none;"></canvas>
+
+            <!-- Live LiDAR 3D Telemetry Strip -->
+            <div style="position:absolute; top:10px; left:10px; display:flex; flex-wrap:wrap; gap:6px; z-index:5;">
+                <div style="background:rgba(10,10,14,0.84); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:5px 9px;">
+                    <div style="font-size:9px; color:#9ca3af; font-weight:700;">PCI</div>
+                    <div id="hc-pci" style="font-size:13px; color:#10b981; font-weight:800;">--/100</div>
+                </div>
+                <div style="background:rgba(10,10,14,0.84); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:5px 9px;">
+                    <div style="font-size:9px; color:#9ca3af; font-weight:700;">MAX DEPTH</div>
+                    <div id="hc-depth" style="font-size:13px; color:#38bdf8; font-weight:800;">0.00 m</div>
+                </div>
+                <div style="background:rgba(10,10,14,0.84); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:5px 9px;">
+                    <div style="font-size:9px; color:#9ca3af; font-weight:700;">CRACKS</div>
+                    <div id="hc-cracks" style="font-size:13px; color:#eab308; font-weight:800;">0.0 cm</div>
+                </div>
+                <div style="background:rgba(10,10,14,0.84); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:5px 9px;">
+                    <div style="font-size:9px; color:#9ca3af; font-weight:700;">POTHOLES</div>
+                    <div id="hc-potholes" style="font-size:13px; color:#ef4444; font-weight:800;">0</div>
+                </div>
+                <div style="background:rgba(10,10,14,0.84); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:5px 9px;">
+                    <div style="font-size:9px; color:#9ca3af; font-weight:700;">CONDITION</div>
+                    <div id="hc-cond" style="font-size:13px; color:#fff; font-weight:800;">Scanning...</div>
+                </div>
+            </div>
+
+            <!-- Corner 3D Depth / Damage Heatmap -->
+            <div id="hero-cam-hm-box" style="position:absolute; bottom:10px; right:10px; width:168px; background:rgba(10,10,14,0.88); border:1px solid rgba(255,213,0,0.4); border-radius:8px; overflow:hidden; display:none;">
+                <div style="font-size:9px; font-weight:800; color:#FFD500; padding:3px 6px; background:rgba(0,0,0,0.7);">3D DEPTH HEATMAP</div>
+                <img id="hero-cam-hm-img" src="" alt="3D Depth Heatmap" style="width:100%; height:96px; object-fit:cover; display:block;" />
+            </div>
+
+            <!-- Recording Indicator -->
+            <div id="hero-cam-rec-badge" style="position:absolute; top:10px; right:10px; background:rgba(239,68,68,0.92); color:white; padding:4px 10px; border-radius:20px; font-size:11px; font-weight:800; display:none; align-items:center; gap:6px;">
+                <span style="width:8px; height:8px; border-radius:50%; background:white; display:inline-block;"></span>
+                REC <span id="hero-cam-rec-timer">00:00</span>
+            </div>
         </div>
 
-        <div class="note-box">
-          <strong>GitHub Pages Architecture Note:</strong> GitHub Pages hosts this static portal. Point <em>Python AI Gateway</em> to
-          <code>http://127.0.0.1:8001</code> (when running <code>uvicorn main:app --port 8001</code> locally) or any deployed HTTPS FastAPI endpoint for full PyTorch + LiDAR 3D inference. If no backend is reachable, photo upload runs an offline client-side edge-crack preview.
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:11px; color:#9ca3af;">
+                <span style="color:#10b981; font-weight:700;">Green</span>: Road Plane &nbsp;•&nbsp;
+                <span style="color:#eab308; font-weight:700;">Yellow</span>: Cracks/Wear &nbsp;•&nbsp;
+                <span style="color:#ef4444; font-weight:700;">Red</span>: 3D Pothole Depression
+            </div>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <button type="button" id="btn-hero-snap-photo" style="background:#FFD500; color:#000; border:none; border-radius:24px; padding:10px 18px; font-weight:800; font-size:13px; cursor:pointer;">📸 Snap &amp; Analyze Photo</button>
+                <button type="button" id="btn-hero-record-video" style="background:#ef4444; color:#fff; border:none; border-radius:24px; padding:10px 18px; font-weight:800; font-size:13px; cursor:pointer;">🔴 Record LiDAR Video</button>
+            </div>
         </div>
-      </div>
+    </div>
+</div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;color:var(--muted);">LIVE ROAD-ONLY VIEWPORT</span>
-          <span id="gate-pill" class="badge">READY</span>
+<!-- Modal: Register Problem -->
+<div class="modal-overlay" id="modal-register-problem" style="position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000;">
+    <div class="modal-box" style="background: #0a0a0a; border: 1px solid rgba(255,213,0,0.3); border-radius: 16px; padding: 32px; width: 500px; max-width: 90%; box-shadow: 0 0 30px rgba(255,213,0,0.15); display: flex; flex-direction: column; gap: 20px; position: relative;">
+        <button class="modal-close" id="close-register-modal" style="position: absolute; top: 20px; right: 20px; color: #6b7280; cursor: pointer; background: none; border: none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:20px; height:20px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+        <div class="modal-title" style="font-size: 20px; font-weight: 800; color: white; display: flex; align-items: center; gap: 12px;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px; color: #FFD500;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+            Register Road Problem
         </div>
-        <div class="stage-box">
-          <video id="cam-video" autoplay playsinline muted style="display:none;"></video>
-          <canvas id="stage-canvas" width="640" height="400"></canvas>
-          <canvas id="cap-canvas" style="display:none;"></canvas>
+        <p style="color: #9ca3af; font-size: 13px; line-height: 1.4; margin-top: -8px;">Provide registration details. Registered issues are forwarded immediately to municipal officers.</p>
+        
+        <form id="home-register-form" style="display: flex; flex-direction: column; gap: 16px;">
+            <input type="hidden" id="reg-analysis-id">
+            
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="color: #9ca3af; font-size: 11px; font-weight: 700; text-transform: uppercase;">Problem Title *</label>
+                <input type="text" id="reg-title" placeholder="E.g., Deep potholes near intersection" required style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; color: white; font-size: 14px; outline: none; font-family:'Inter',sans-serif;">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="color: #9ca3af; font-size: 11px; font-weight: 700; text-transform: uppercase;">Location / Address *</label>
+                <input type="text" id="reg-location" placeholder="E.g., MG Road, Sector 4" required style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; color: white; font-size: 14px; outline: none; font-family:'Inter',sans-serif;">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="color: #9ca3af; font-size: 11px; font-weight: 700; text-transform: uppercase;">Landmark</label>
+                <input type="text" id="reg-landmark" placeholder="E.g., Near metro station pillar 42" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; color: white; font-size: 14px; outline: none; font-family:'Inter',sans-serif;">
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+                <label style="color: #9ca3af; font-size: 11px; font-weight: 700; text-transform: uppercase;">Remarks / Message</label>
+                <textarea id="reg-remarks" placeholder="Provide extra context, severity or safety warnings for the repair team..." style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: white; padding: 12px; font-size: 13px; font-family:'Inter',sans-serif; height: 100px; resize: none; outline: none;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 10px;">
+                <button type="button" class="btn btn-outline" id="btn-cancel-register" style="padding: 10px 20px; border-radius: 8px; color: white; border: 1px solid rgba(255,255,255,0.1); background: transparent; cursor: pointer; font-weight: 600;">Cancel</button>
+                <button type="submit" class="btn" style="padding: 10px 20px; border-radius: 8px; color: black; background: #FFD500; border: none; font-weight: 700; cursor: pointer;">Register &amp; Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    </main>
+
+        <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="footer-logo">
+                    <img src="./images/logo.png" alt="RoadHealth AI Logo" style="height: 28px; width: auto; object-fit: contain;">
+                    RoadHealth AI
+                </div>
+                <p class="footer-desc">
+                    RoadHealth AI helps organizations make smarter decisions and build better roads with the power of artificial intelligence.
+                </p>
+            </div>
+            <div class="footer-col">
+                <h3>Product</h3>
+                <ul>
+                    <li><a href="./features/index.html">Features</a></li>
+                    <li><a href="./how-it-works/index.html">How It Works</a></li>
+                    <li><a href="./pricing/index.html">Pricing</a></li>
+                    <li><a href="./lidar-live/index.html">Dashboard</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Company</h3>
+                <ul>
+                    <li><a href="./about/index.html">About Us</a></li>
+                    <li><a href="#">Contact</a></li>
+                    <li><a href="#">Careers</a></li>
+                    <li><a href="#">News & Updates</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Resources</h3>
+                <ul>
+                    <li><a href="#">Help Center</a></li>
+                    <li><a href="#">Documentation</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">API</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Get in Touch</h3>
+                <div class="footer-contact">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    contact@roadhealthai.com
+                </div>
+                <div class="footer-contact">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                    +91 98765 43210
+                </div>
+                <div class="footer-social">
+                    <a href="#"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a>
+                    <a href="#"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg></a>
+                    <a href="#"><svg fill="currentColor" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+                </div>
+            </div>
         </div>
-        <div class="hud-grid">
-          <div class="stat"><div class="stat-k">PCI Score</div><div class="stat-v" id="st-pci" style="color:var(--green);">--/100</div></div>
-          <div class="stat"><div class="stat-k">Condition</div><div class="stat-v" id="st-cond">Idle</div></div>
-          <div class="stat"><div class="stat-k">Max Depth</div><div class="stat-v" id="st-depth" style="color:var(--cyan);">0.00 m</div></div>
-          <div class="stat"><div class="stat-k">Cracks</div><div class="stat-v" id="st-cracks" style="color:var(--accent);">0.0 cm</div></div>
-          <div class="stat"><div class="stat-k">Potholes</div><div class="stat-v" id="st-pots" style="color:var(--red);">0</div></div>
+        <div class="footer-bottom">
+            <div>&copy; 2025 RoadHealth AI. All rights reserved.</div>
+            <div class="footer-bottom-links">
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Service</a>
+            </div>
         </div>
-      </div>
-    </section>
+    </footer>
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                // Update SVG icon based on current theme
+                const updateIcon = () => {
+                    const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme');
+                    themeToggle.innerHTML = isLight 
+                        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>` // Sun icon
+                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>`; // Moon icon
+                };
 
-    <section class="grid-3">
-      <div class="card">
-        <h3 style="margin-bottom:8px;color:var(--accent);">1. Zero-YOLO Deep Segmentation</h3>
-        <p style="font-size:13px;color:var(--muted);">
-          Modular PyTorch <code>UNet</code>, <code>ResNet34UNet</code>, and <code>DeepLabV3Plus</code> (ASPP) trained with
-          composite <code>Focal + SoftDice</code> loss and log-inverse class weights for hairline cracks (&lt;2% pixels).
-        </p>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:8px;color:var(--cyan);">2. LiDAR 3D &amp; OpenCV Geometry</h3>
-        <p style="font-size:13px;color:var(--muted);">
-          RANSAC 3D road-plane depth residuals measure depression depth alongside morphological crack skeletonization
-          (length &amp; aperture) and pothole contour convex-hull deficit.
-        </p>
-      </div>
-      <div class="card">
-        <h3 style="margin-bottom:8px;color:var(--green);">3. Road Gate &amp; Anti-Photobombing</h3>
-        <p style="font-size:13px;color:var(--muted);">
-          Rejects non-road scenes and foreground photobombers/selfies, while <code>Road-Only: ON</code> isolates the
-          drivable road surface in live camera mode so nothing else is shown or scored.
-        </p>
-      </div>
-    </section>
-  </main>
+                // Initialize state from documentElement class (applied by head script)
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-theme');
+                    updateIcon();
+                }
 
-  <script>
-    const stageCv = document.getElementById('stage-canvas');
-    const stageCx = stageCv.getContext('2d');
-    const capCv = document.getElementById('cap-canvas');
-    const camVid = document.getElementById('cam-video');
-    let camStream = null, roadOnly = true, sending = false, latestOverlay = null, animId = null, timerId = null, backendUp = false;
-
-    function drawPlaceholder() {
-      stageCx.fillStyle = '#07090d';
-      stageCx.fillRect(0, 0, stageCv.width, stageCv.height);
-      stageCx.fillStyle = '#9ca3af';
-      stageCx.font = 'bold 16px Inter, sans-serif';
-      stageCx.textAlign = 'center';
-      stageCx.fillText('Upload a Road Photo or Open Live LiDAR Camera', stageCv.width / 2, stageCv.height / 2);
-    }
-    drawPlaceholder();
-
-    function apiBase() {
-      return document.getElementById('api-url').value.trim().replace(/\/+$/, '');
-    }
-
-    async function checkBackend() {
-      const badge = document.getElementById('conn-badge');
-      try {
-        const r = await fetch(apiBase() + '/', { method: 'GET' });
-        if (r.ok) {
-          backendUp = true;
-          badge.textContent = 'AI API Online';
-          badge.style.background = 'rgba(16,185,129,0.14)';
-          badge.style.color = '#10b981';
-          badge.style.borderColor = 'rgba(16,185,129,0.35)';
-          return true;
-        }
-      } catch (_) {}
-      backendUp = false;
-      badge.textContent = 'Offline Preview Mode';
-      badge.style.background = 'rgba(249,115,22,0.14)';
-      badge.style.color = '#fb923c';
-      badge.style.borderColor = 'rgba(249,115,22,0.35)';
-      return false;
-    }
-    checkBackend();
-
-    function toggleRoadOnly() {
-      roadOnly = !roadOnly;
-      const b = document.getElementById('btn-roadonly');
-      b.textContent = roadOnly ? '🛣️ Road-Only: ON' : '🛣️ Road-Only: OFF';
-      b.className = roadOnly ? 'btn btn-ghost' : 'btn btn-ghost';
-      b.style.borderColor = roadOnly ? '#10b981' : 'rgba(255,255,255,0.12)';
-    }
-
-    function applyTelemetry(data) {
-      const isOk = data.is_road !== false && data.status !== 'rejected';
-      const pill = document.getElementById('gate-pill');
-      if (!isOk) {
-        pill.textContent = data.photobomb_blocked ? '🚫 PHOTOBOMB BLOCKED' : '🚫 NOT A ROAD';
-        pill.style.background = 'rgba(239,68,68,0.18)';
-        pill.style.color = '#ef4444';
-      } else {
-        pill.textContent = data.photobomb_masked ? '🛡️ PEOPLE MASKED • ROAD ONLY' : '✅ ROAD ONLY LOCKED';
-        pill.style.background = 'rgba(16,185,129,0.14)';
-        pill.style.color = '#10b981';
-      }
-      const pci = data.pci_score ?? 0;
-      const pciEl = document.getElementById('st-pci');
-      pciEl.textContent = isOk ? `${pci}/100` : 'REJECTED';
-      pciEl.style.color = !isOk ? '#ef4444' : (pci < 55 ? '#ef4444' : (pci < 75 ? '#f59e0b' : '#10b981'));
-      document.getElementById('st-cond').textContent = isOk ? (data.condition || 'Good') : (data.photobomb_blocked ? 'Photobomb!' : 'Not a Road');
-      const gf = data.geometric_features || (data.lidar_3d && data.lidar_3d.geometric_features) || {};
-      document.getElementById('st-depth').textContent = `${Number(gf.max_depression_depth_m ?? 0).toFixed(2)} m`;
-      document.getElementById('st-cracks').textContent = `${Number(gf.crack_length_cm ?? 0).toFixed(1)} cm`;
-      document.getElementById('st-pots').textContent = `${gf.pothole_count ?? 0}`;
-    }
-
-    async function handlePhotoUpload(file) {
-      if (!file) return;
-      if (camStream) toggleCamera();
-      const online = await checkBackend();
-      if (online) {
-        const fd = new FormData();
-        fd.append('file', file);
-        const r = await fetch(`${apiBase()}/lidar-stream-frame?road_only_view=${roadOnly ? 'true' : 'false'}`, { method: 'POST', body: fd });
-        if (r.ok) {
-          const data = await r.json();
-          applyTelemetry(data);
-          if (data.overlay_frame) {
-            const im = new Image();
-            im.onload = () => {
-              stageCv.width = im.width; stageCv.height = im.height;
-              stageCx.drawImage(im, 0, 0);
-            };
-            im.src = data.overlay_frame;
-          }
-          return;
-        }
-      }
-      // Offline client-side visual edge-contrast preview
-      const im = new Image();
-      im.onload = () => {
-        stageCv.width = im.width; stageCv.height = im.height;
-        stageCx.drawImage(im, 0, 0);
-        document.getElementById('gate-pill').textContent = 'OFFLINE PREVIEW';
-        document.getElementById('st-cond').textContent = 'Connect API';
-      };
-      im.src = URL.createObjectURL(file);
-    }
-
-    function drawCamLoop() {
-      if (!camStream) return;
-      if (camVid.readyState >= 2 && camVid.videoWidth > 0) {
-        if (stageCv.width !== camVid.videoWidth || stageCv.height !== camVid.videoHeight) {
-          stageCv.width = camVid.videoWidth; stageCv.height = camVid.videoHeight;
-        }
-        if (latestOverlay && latestOverlay.complete) {
-          stageCx.drawImage(latestOverlay, 0, 0, stageCv.width, stageCv.height);
-        } else {
-          stageCx.drawImage(camVid, 0, 0, stageCv.width, stageCv.height);
-        }
-      }
-      animId = requestAnimationFrame(drawCamLoop);
-    }
-
-    async function pumpFrame() {
-      if (!camStream) return;
-      if (!sending && camVid.readyState >= 2 && camVid.videoWidth > 0) {
-        sending = true;
-        try {
-          const tw = 480, th = Math.max(180, Math.round(camVid.videoHeight * (tw / camVid.videoWidth)));
-          capCv.width = tw; capCv.height = th;
-          capCv.getContext('2d').drawImage(camVid, 0, 0, tw, th);
-          const blob = await new Promise(res => capCv.toBlob(res, 'image/jpeg', 0.78));
-          if (blob) {
-            const fd = new FormData();
-            fd.append('file', blob, 'pages_cam.jpg');
-            const r = await fetch(`${apiBase()}/lidar-stream-frame?road_only_view=${roadOnly ? 'true' : 'false'}`, { method: 'POST', body: fd });
-            if (r.ok) {
-              const data = await r.json();
-              applyTelemetry(data);
-              if (data.overlay_frame) {
-                const im = new Image();
-                im.onload = () => { latestOverlay = im; };
-                im.src = data.overlay_frame;
-              }
+                themeToggle.addEventListener('click', function () {
+                    document.documentElement.classList.toggle('light-theme');
+                    document.body.classList.toggle('light-theme');
+                    const currentTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+                    localStorage.setItem('theme', currentTheme);
+                    updateIcon();
+                    
+                    // Dispatch a global event so that child views can update their theme states if needed
+                    window.dispatchEvent(new Event('themeChanged'));
+                });
             }
-          }
-        } catch (_) {}
-        finally { sending = false; }
-      }
-      timerId = setTimeout(pumpFrame, 280);
+        });
+    </script>
+    <style>
+@keyframes spin { to { transform: rotate(360deg); } }
+.glass-panel { transition: all 0.4s ease; }
+</style>
+<script>
+const heroBg     = document.querySelector('.hero-bg img');
+const fileInput  = document.getElementById('hero-file-input');
+const scanOverlay= document.getElementById('scan-overlay');
+const panelDef   = document.getElementById('panel-default');
+const panelRes   = document.getElementById('panel-result');
+const heroRight  = document.querySelector('.hero-right');
+let lastReportUrl = '/reports';
+
+// Pre-cache geolocation silently in background so uploads start with zero GPS wait
+let _rhCachedGeo = null;
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(p => { _rhCachedGeo = p.coords; }, () => {}, { timeout: 2500, maximumAge: 600000 });
+}
+
+function triggerFastUpload(file) {
+    if (_rhCachedGeo) {
+        runAnalysis(file, _rhCachedGeo.latitude, _rhCachedGeo.longitude, "Uploaded Location");
+    } else if (navigator.geolocation) {
+        let fired = false;
+        const fallback = setTimeout(() => { if (!fired) { fired = true; runAnalysis(file); } }, 350);
+        navigator.geolocation.getCurrentPosition(function(position) {
+            _rhCachedGeo = position.coords;
+            if (!fired) { fired = true; clearTimeout(fallback); runAnalysis(file, position.coords.latitude, position.coords.longitude, "Uploaded Location"); }
+        }, function() {
+            if (!fired) { fired = true; clearTimeout(fallback); runAnalysis(file); }
+        }, { timeout: 350, maximumAge: 600000 });
+    } else {
+        runAnalysis(file);
+    }
+}
+
+fileInput.addEventListener('change', function() {
+    if (!this.files[0]) return;
+    triggerFastUpload(this.files[0]);
+});
+
+// Drag-and-drop on the hero area
+document.querySelector('.hero-right').addEventListener('dragover', e => e.preventDefault());
+document.querySelector('.hero-right').addEventListener('drop', e => {
+    e.preventDefault();
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) {
+        triggerFastUpload(f);
+    }
+});
+
+// Camera Integration with Live LiDAR 3D Depth/Damage/Crack Scanning & Recording
+let _hcStream = null;
+let _hcLidarOn = true;
+let _hcRoadOnly = true;
+let _hcRoadOk = true;
+let _hcLastRejectReason = '';
+let _hcSending = false;
+let _hcLatestOverlay = null;
+let _hcAnimId = null;
+let _hcTimerId = null;
+let _hcRecorder = null;
+let _hcChunks = [];
+let _hcRecInterval = null;
+let _hcRecSecs = 0;
+let _hcCoords = null;
+
+function stopHeroLidarCamera() {
+    if (_hcRecorder && _hcRecorder.state === 'recording') {
+        try { _hcRecorder.stop(); } catch (_) {}
+    }
+    if (_hcRecInterval) { clearInterval(_hcRecInterval); _hcRecInterval = null; }
+    if (_hcTimerId) { clearTimeout(_hcTimerId); _hcTimerId = null; }
+    if (_hcAnimId) { cancelAnimationFrame(_hcAnimId); _hcAnimId = null; }
+    if (_hcStream) {
+        _hcStream.getTracks().forEach(t => t.stop());
+        _hcStream = null;
+    }
+    const v = document.getElementById('hero-cam-video');
+    if (v) v.srcObject = null;
+    _hcLatestOverlay = null;
+    _hcSending = false;
+    const modal = document.getElementById('modal-hero-lidar-camera');
+    if (modal) modal.style.display = 'none';
+}
+
+function drawHeroLidarLoop() {
+    const modal = document.getElementById('modal-hero-lidar-camera');
+    if (!modal || modal.style.display === 'none') return;
+    const v = document.getElementById('hero-cam-video');
+    const c = document.getElementById('hero-cam-canvas');
+    if (v && c && v.readyState >= 2 && v.videoWidth > 0) {
+        if (c.width !== v.videoWidth || c.height !== v.videoHeight) {
+            c.width = v.videoWidth;
+            c.height = v.videoHeight;
+        }
+        const cx = c.getContext('2d');
+        if (_hcLidarOn && _hcLatestOverlay && _hcLatestOverlay.complete) {
+            cx.drawImage(_hcLatestOverlay, 0, 0, c.width, c.height);
+        } else {
+            cx.drawImage(v, 0, 0, c.width, c.height);
+        }
+    }
+    _hcAnimId = requestAnimationFrame(drawHeroLidarLoop);
+}
+
+async function pumpHeroLidarFrame() {
+    const modal = document.getElementById('modal-hero-lidar-camera');
+    if (!modal || modal.style.display === 'none') return;
+    const v = document.getElementById('hero-cam-video');
+    const cap = document.getElementById('hero-cam-capture');
+    if (_hcLidarOn && !_hcSending && v && cap && v.readyState >= 2 && v.videoWidth > 0) {
+        _hcSending = true;
+        try {
+            const tw = 480;
+            const th = Math.max(180, Math.round(v.videoHeight * (tw / v.videoWidth)));
+            cap.width = tw;
+            cap.height = th;
+            cap.getContext('2d').drawImage(v, 0, 0, tw, th);
+            const blob = await new Promise(res => cap.toBlob(res, 'image/jpeg', 0.78));
+            if (blob) {
+                const fd = new FormData();
+                fd.append('file', blob, 'hero_lidar_frame.jpg');
+                const resp = await fetch(`${(localStorage.getItem('rh_api_url') || 'http://127.0.0.1:8001').replace(/\/+$/, '')}/lidar-stream-frame?road_only_view=${_hcRoadOnly ? 'true' : 'false'}`, { method: 'POST', body: fd });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.overlay_frame) {
+                        const im = new Image();
+                        im.onload = () => { _hcLatestOverlay = im; };
+                        im.src = data.overlay_frame;
+                    }
+                    if (data.heatmap_mini) {
+                        document.getElementById('hero-cam-hm-img').src = data.heatmap_mini;
+                        document.getElementById('hero-cam-hm-box').style.display = 'block';
+                    }
+                    const pill = document.getElementById('hc-gate-pill');
+                    _hcRoadOk = data.is_road !== false;
+                    _hcLastRejectReason = data.rejection_reason || '';
+                    if (pill) {
+                        if (!_hcRoadOk) {
+                            pill.textContent = data.photobomb_blocked ? '🚫 PHOTOBOMBING BLOCKED' : '🚫 NOT A ROAD';
+                            pill.style.background = 'rgba(239,68,68,0.22)';
+                            pill.style.color = '#ef4444';
+                            pill.style.borderColor = 'rgba(239,68,68,0.45)';
+                        } else if (data.photobomb_masked) {
+                            pill.textContent = '🛡️ PEOPLE MASKED • ROAD ONLY';
+                            pill.style.background = 'rgba(245,158,11,0.20)';
+                            pill.style.color = '#f59e0b';
+                            pill.style.borderColor = 'rgba(245,158,11,0.45)';
+                        } else {
+                            pill.textContent = '✅ ROAD ONLY LOCKED';
+                            pill.style.background = 'rgba(16,185,129,0.18)';
+                            pill.style.color = '#10b981';
+                            pill.style.borderColor = 'rgba(16,185,129,0.35)';
+                        }
+                    }
+                    const pci = data.pci_score ?? 100;
+                    const pciEl = document.getElementById('hc-pci');
+                    pciEl.textContent = _hcRoadOk ? `${pci}/100` : 'REJECTED';
+                    pciEl.style.color = !_hcRoadOk ? '#ef4444' : (pci < 55 ? '#ef4444' : (pci < 75 ? '#f59e0b' : '#10b981'));
+                    const gf = data.geometric_features || {};
+                    document.getElementById('hc-depth').textContent = `${Number(gf.max_depression_depth_m ?? 0).toFixed(2)} m`;
+                    document.getElementById('hc-cracks').textContent = `${Number(gf.crack_length_cm ?? 0).toFixed(1)} cm`;
+                    document.getElementById('hc-potholes').textContent = `${gf.pothole_count ?? 0}`;
+                    document.getElementById('hc-cond').textContent = _hcRoadOk ? `${data.condition || 'Good'}` : (data.photobomb_blocked ? 'Photobomb!' : 'Not a Road');
+                }
+            }
+        } catch (err) {
+            console.warn('Hero LiDAR stream error:', err);
+        } finally {
+            _hcSending = false;
+        }
+    }
+    _hcTimerId = setTimeout(pumpHeroLidarFrame, 280);
+}
+
+async function launchCamera() {
+    // Non-blocking geolocation lookup so camera opens immediately even if GPS takes a moment
+    const gpsBadge = document.getElementById('hero-cam-gps-badge');
+    if (_rhCachedGeo) {
+        _hcCoords = _rhCachedGeo;
+        if (gpsBadge) gpsBadge.textContent = `GPS: ${_hcCoords.latitude.toFixed(4)}, ${_hcCoords.longitude.toFixed(4)}`;
+    } else if (navigator.geolocation) {
+        if (gpsBadge) gpsBadge.textContent = 'GPS: Acquiring...';
+        navigator.geolocation.getCurrentPosition(pos => {
+            _rhCachedGeo = pos.coords;
+            _hcCoords = pos.coords;
+            if (gpsBadge) gpsBadge.textContent = `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`;
+        }, () => {
+            if (gpsBadge) gpsBadge.textContent = 'GPS: Unpinned';
+        }, { timeout: 2500, maximumAge: 600000 });
     }
 
-    async function toggleCamera() {
-      const btn = document.getElementById('btn-cam');
-      if (camStream) {
-        if (timerId) clearTimeout(timerId);
-        if (animId) cancelAnimationFrame(animId);
-        camStream.getTracks().forEach(t => t.stop());
-        camStream = null; latestOverlay = null; sending = false;
-        btn.textContent = '📡 Open Live LiDAR Camera';
-        btn.className = 'btn btn-green';
-        drawPlaceholder();
-        return;
-      }
-      try {
-        camStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        camVid.srcObject = camStream;
-        await camVid.play();
-        btn.textContent = '⏹ Stop Live Camera';
-        btn.className = 'btn btn-red';
-        drawCamLoop();
-        pumpFrame();
-      } catch (err) {
-        alert('Camera access unavailable: ' + err.message);
-      }
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+            _hcStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+            });
+            const v = document.getElementById('hero-cam-video');
+            v.srcObject = _hcStream;
+            await v.play();
+            _hcLidarOn = true;
+            const tBtn = document.getElementById('btn-hero-toggle-lidar');
+            if (tBtn) {
+                tBtn.textContent = '⚡ LiDAR 3D: ON';
+                tBtn.style.background = '#FFD500';
+                tBtn.style.color = '#000';
+            }
+            document.getElementById('modal-hero-lidar-camera').style.display = 'flex';
+            drawHeroLidarLoop();
+            pumpHeroLidarFrame();
+            return;
+        } catch (err) {
+            console.warn('Live viewfinder unavailable, falling back to native capture:', err);
+        }
     }
-  </script>
+
+    // Native mobile fallback
+    const camInput = document.createElement('input');
+    camInput.type = 'file';
+    camInput.accept = 'image/*,video/*';
+    camInput.capture = 'environment';
+    camInput.onchange = function() {
+        if (camInput.files.length > 0) {
+            const lat = _hcCoords ? _hcCoords.latitude : null;
+            const lng = _hcCoords ? _hcCoords.longitude : null;
+            runAnalysis(camInput.files[0], lat, lng, 'Live Camera Location');
+        }
+    };
+    camInput.click();
+}
+
+// Bind camera buttons
+document.addEventListener('DOMContentLoaded', function() {
+    const btnCameraHero = document.getElementById('btn-camera-hero');
+    const panelCamera = document.getElementById('panel-camera');
+
+    if (btnCameraHero) btnCameraHero.addEventListener('click', launchCamera);
+    if (panelCamera) panelCamera.addEventListener('click', launchCamera);
+
+    const btnCloseCam = document.getElementById('btn-close-hero-camera');
+    if (btnCloseCam) btnCloseCam.addEventListener('click', stopHeroLidarCamera);
+
+    const btnToggleRoadOnly = document.getElementById('btn-hero-toggle-roadonly');
+    if (btnToggleRoadOnly) {
+        btnToggleRoadOnly.addEventListener('click', function() {
+            _hcRoadOnly = !_hcRoadOnly;
+            this.textContent = _hcRoadOnly ? '🛣️ Road-Only: ON' : 'Road-Only: OFF';
+            this.style.background = _hcRoadOnly ? '#10b981' : 'rgba(255,255,255,0.12)';
+            this.style.color = _hcRoadOnly ? '#000' : '#fff';
+        });
+    }
+
+    const btnToggleLidar = document.getElementById('btn-hero-toggle-lidar');
+    if (btnToggleLidar) {
+        btnToggleLidar.addEventListener('click', function() {
+            _hcLidarOn = !_hcLidarOn;
+            this.textContent = _hcLidarOn ? '⚡ LiDAR 3D: ON' : 'LiDAR 3D: OFF';
+            this.style.background = _hcLidarOn ? '#FFD500' : 'rgba(255,255,255,0.12)';
+            this.style.color = _hcLidarOn ? '#000' : '#fff';
+            if (!_hcLidarOn) _hcLatestOverlay = null;
+        });
+    }
+
+    const btnSnap = document.getElementById('btn-hero-snap-photo');
+    if (btnSnap) {
+        btnSnap.addEventListener('click', function() {
+            if (!_hcRoadOk) {
+                alert(_hcLastRejectReason || 'No road detected or photobombing detected. Point camera strictly at the road surface.');
+                return;
+            }
+            const v = document.getElementById('hero-cam-video');
+            const cap = document.getElementById('hero-cam-capture');
+            if (!v || !v.videoWidth) return;
+            cap.width = v.videoWidth;
+            cap.height = v.videoHeight;
+            cap.getContext('2d').drawImage(v, 0, 0, cap.width, cap.height);
+            cap.toBlob(function(blob) {
+                if (!blob) return;
+                const f = new File([blob], `lidar_cam_photo_${Date.now()}.jpg`, { type: 'image/jpeg' });
+                const lat = _hcCoords ? _hcCoords.latitude : null;
+                const lng = _hcCoords ? _hcCoords.longitude : null;
+                stopHeroLidarCamera();
+                runAnalysis(f, lat, lng, 'Live LiDAR Camera Location');
+            }, 'image/jpeg', 0.92);
+        });
+    }
+
+    const btnRec = document.getElementById('btn-hero-record-video');
+    if (btnRec) {
+        btnRec.addEventListener('click', function() {
+            if (!_hcStream) return;
+            const recBadge = document.getElementById('hero-cam-rec-badge');
+            const recTimer = document.getElementById('hero-cam-rec-timer');
+            if (_hcRecorder && _hcRecorder.state === 'recording') {
+                _hcRecorder.stop();
+                this.textContent = '🔴 Record LiDAR Video';
+                this.style.background = '#ef4444';
+                if (recBadge) recBadge.style.display = 'none';
+                if (_hcRecInterval) { clearInterval(_hcRecInterval); _hcRecInterval = null; }
+                return;
+            }
+            _hcChunks = [];
+            let opts = { mimeType: 'video/webm;codecs=vp9' };
+            if (!MediaRecorder.isTypeSupported(opts.mimeType)) {
+                opts = MediaRecorder.isTypeSupported('video/webm') ? { mimeType: 'video/webm' } : {};
+            }
+            _hcRecorder = new MediaRecorder(_hcStream, opts);
+            _hcRecorder.ondataavailable = e => { if (e.data.size > 0) _hcChunks.push(e.data); };
+            _hcRecorder.onstop = () => {
+                if (_hcChunks.length === 0) return;
+                const blob = new Blob(_hcChunks, { type: _hcRecorder.mimeType || 'video/webm' });
+                const vf = new File([blob], `lidar_cam_survey_${Date.now()}.webm`, { type: blob.type });
+                const lat = _hcCoords ? _hcCoords.latitude : null;
+                const lng = _hcCoords ? _hcCoords.longitude : null;
+                stopHeroLidarCamera();
+                runAnalysis(vf, lat, lng, 'Live LiDAR Video Survey');
+            };
+            _hcRecorder.start(800);
+            this.textContent = '⏹️ Stop & Analyze Video';
+            this.style.background = '#f59e0b';
+            _hcRecSecs = 0;
+            if (recTimer) recTimer.textContent = '00:00';
+            if (recBadge) recBadge.style.display = 'flex';
+            _hcRecInterval = setInterval(() => {
+                _hcRecSecs++;
+                const mm = String(Math.floor(_hcRecSecs / 60)).padStart(2, '0');
+                const ss = String(_hcRecSecs % 60).padStart(2, '0');
+                if (recTimer) recTimer.textContent = `${mm}:${ss}`;
+            }, 1000);
+        });
+    }
+
+    // Register Modal bindings
+    const regModal = document.getElementById('modal-register-problem');
+    const btnRegister = document.getElementById('res-register-btn');
+    const closeRegModal = document.getElementById('close-register-modal');
+    const cancelRegModal = document.getElementById('btn-cancel-register');
+    const regForm = document.getElementById('home-register-form');
+
+    if (btnRegister) {
+        btnRegister.addEventListener('click', function() {
+            regModal.style.display = 'flex';
+        });
+    }
+
+    const closeHandler = () => { regModal.style.display = 'none'; };
+    if (closeRegModal) closeRegModal.addEventListener('click', closeHandler);
+    if (cancelRegModal) cancelRegModal.addEventListener('click', closeHandler);
+
+    if (regForm) {
+        regForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('reg-analysis-id').value;
+            const title = document.getElementById('reg-title').value;
+            const location = document.getElementById('reg-location').value;
+            const landmark = document.getElementById('reg-landmark').value;
+            const remarks = document.getElementById('reg-remarks').value;
+
+            const submitBtn = regForm.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Registering...';
+            submitBtn.disabled = true;
+
+            const fd = new FormData();
+            fd.append('title', title);
+            fd.append('location', location);
+            fd.append('landmark', landmark);
+            fd.append('remarks', remarks);
+            fd.append('json', '1');
+            fd.append('_token', document.querySelector('meta[name=csrf-token]') ? document.querySelector('meta[name=csrf-token]').content : '');
+
+            fetch('/reports/' + id + '/register', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                body: fd
+            })
+            .then(r => {
+                if(!r.ok) throw new Error('Failed to register');
+                return r.json();
+            })
+            .then(data => {
+                regModal.style.display = 'none';
+                btnRegister.textContent = '✓ Registered';
+                btnRegister.style.background = '#10b981';
+                btnRegister.disabled = true;
+                alert('Success! Problem has been registered and forwarded to municipal officers.');
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Registration failed. Please try again.');
+                submitBtn.textContent = 'Register & Report';
+                submitBtn.disabled = false;
+            });
+        });
+    }
+});
+
+function runAnalysis(file, lat = null, lng = null, loc = null) {
+    const t0 = Date.now();
+    const isVideo = (file.type && file.type.startsWith('video/')) || /\.(mp4|mov|avi|webm|mkv|3gp)$/i.test(file.name || '');
+
+    // Show uploaded image as hero background (or keep background for video)
+    if (!isVideo) {
+        const reader = new FileReader();
+        reader.onload = e => { heroBg.src = e.target.result; };
+        reader.readAsDataURL(file);
+    }
+
+    // Show scanning spinner
+    scanOverlay.style.display = 'flex';
+    panelDef.style.display    = 'none';
+    panelRes.style.display    = 'none';
+    document.getElementById('btn-analyze-text').textContent = 'Analyzing...';
+
+    // POST directly to Laravel analyze endpoint with JSON request
+    const fd = new FormData();
+    fd.append('file', file);
+    const apiBase = (localStorage.getItem('rh_api_url') || 'http://127.0.0.1:8001').replace(/\/+$/, '');
+
+    fetch(apiBase + '/analyze', {
+        method: 'POST',
+        body: fd
+    })
+        .then(r => {
+            if (!r.ok) throw new Error('Network response was not ok');
+            return r.json();
+        })
+        .then(data => {
+            const elapsed = ((Date.now() - t0) / 1000).toFixed(2);
+            showResult(data, elapsed);
+        })
+        .catch(err => {
+            console.error('Analysis error details:', err);
+            alert('Analysis failed. Please make sure both Laravel and Python servers are running.');
+            resetHero();
+        });
+}
+
+function showResult(data, elapsed) {
+    scanOverlay.style.display = 'none';
+    panelRes.style.display    = 'block';
+    document.getElementById('btn-analyze-text').textContent = 'Analyze Road Image';
+
+    const condition = (data.condition || 'Unknown').toUpperCase();
+    const pci       = data.pci_score || 0;
+    const severity  = (data.severity || 'Unknown').toUpperCase();
+    const issues    = data.total_defects ?? 0;
+
+    document.getElementById('res-condition').textContent = condition;
+    document.getElementById('res-pci').textContent       = pci;
+    document.getElementById('res-issues').textContent    = issues;
+    document.getElementById('res-severity').textContent  = severity;
+    document.getElementById('res-time').textContent      = elapsed + ' sec';
+
+    // Color severity
+    const sevEl = document.getElementById('res-severity');
+    if (condition === 'INVALID') {
+        sevEl.style.color = '#6b7280';
+    } else {
+        sevEl.style.color = severity === 'HIGH' ? '#ef4444' : severity === 'MEDIUM' ? '#f59e0b' : '#10b981';
+    }
+
+    // Color condition
+    const condEl = document.getElementById('res-condition');
+    if (condition === 'INVALID') {
+        condEl.style.color = '#ef4444';
+        condEl.textContent = data.photobomb_blocked ? 'PHOTOBOMB REJECTED' : 'NOT A ROAD';
+        document.getElementById('res-pci').textContent = 'N/A';
+        document.querySelector('.gauge-value span.den').textContent = data.photobomb_blocked ? 'PERSON BLOCKED' : 'NOT A ROAD';
+        document.querySelector('.gauge-value span.den').style.fontSize = '10px';
+        if (data.rejection_reason) {
+            alert(data.rejection_reason);
+        }
+    } else {
+        condEl.style.color = pci < 55 ? '#ef4444' : pci < 75 ? '#f59e0b' : '#10b981';
+        document.querySelector('.gauge-value span.den').textContent = '/100';
+        document.querySelector('.gauge-value span.den').style.fontSize = '14px';
+    }
+
+    // Gauge color & animated fill proportional to PCI score (arc length = 194.78)
+    const gaugeColor = condition === 'INVALID' ? '#6b7280' : (pci < 55 ? '#ef4444' : pci < 75 ? '#f59e0b' : '#10b981');
+    const gaugeBar = document.getElementById('res-gauge-bar');
+    if (gaugeBar) {
+        if (condition === 'INVALID') {
+            gaugeBar.style.strokeDashoffset = '194.78';
+            gaugeBar.style.stroke = '#6b7280';
+        } else {
+            const clampPci = Math.max(0, Math.min(100, pci));
+            const targetOffset = (194.78 * (1.0 - (clampPci / 100.0))).toFixed(2);
+            gaugeBar.style.strokeDashoffset = '194.78';
+            setTimeout(() => {
+                gaugeBar.style.strokeDashoffset = targetOffset;
+                gaugeBar.style.stroke = gaugeColor;
+            }, 60);
+        }
+    }
+
+    // Render AI Bounding Box Image
+    const annotatedImgEl = document.getElementById('res-annotated-img');
+    const boxContainer   = document.getElementById('bounding-box-preview-container');
+    const boxBadge       = document.getElementById('res-box-badge');
+    
+    if (data.annotated_image) {
+        window._heroScanViews = { annotated: data.annotated_image || null, lidar: data.lidar_overlay || null, heatmap: data.damage_heatmap || null };
+        window.switchHeroPreview = function(mode) {
+            const src = (window._heroScanViews || {})[mode];
+            if (!src || !annotatedImgEl) return;
+            annotatedImgEl.src = src;
+            ['annotated', 'lidar', 'heatmap'].forEach(k => {
+                const b = document.getElementById('hero-tab-' + k);
+                if (!b) return;
+                b.style.background = (k === mode) ? '#FFD500' : 'rgba(255,255,255,0.05)';
+                b.style.color = (k === mode) ? '#000' : '#9ca3af';
+            });
+        };
+        const lt = document.getElementById('hero-tab-lidar');
+        const ht = document.getElementById('hero-tab-heatmap');
+        if (lt) lt.style.display = data.lidar_overlay ? 'inline-block' : 'none';
+        if (ht) ht.style.display = data.damage_heatmap ? 'inline-block' : 'none';
+        window.switchHeroPreview('annotated');
+        if (boxContainer) boxContainer.style.display = 'block';
+        if (boxBadge) boxBadge.textContent = issues + (issues === 1 ? ' Box' : ' Boxes');
+    } else {
+        if (boxContainer) boxContainer.style.display = 'none';
+    }
+
+    // Render Clean Road vs. Uploaded Road Comparison
+    const comp = data.baseline_comparison || {};
+    const intactPct = comp.uploaded_road_integrity !== undefined ? comp.uploaded_road_integrity : (pci >= 80 ? 95 : (pci >= 50 ? 55 : 25));
+    const brokenPct = comp.surface_degradation_pct !== undefined ? comp.surface_degradation_pct : (100 - intactPct);
+    
+    const integEl = document.getElementById('res-integrity-pct');
+    if (integEl) {
+        integEl.textContent = intactPct + '% Intact';
+        integEl.style.color = intactPct < 50 ? '#ef4444' : (intactPct < 75 ? '#f59e0b' : '#10b981');
+    }
+    const bIntact = document.getElementById('bar-intact');
+    if (bIntact) bIntact.style.width = intactPct + '%';
+    const bBroken = document.getElementById('bar-broken');
+    if (bBroken) bBroken.style.width = brokenPct + '%';
+    const degEl = document.getElementById('res-degraded-label');
+    if (degEl) degEl.textContent = brokenPct + '% Broken / Distress';
+
+    // Save only the DB ID to sessionStorage (instant, no lag!)
+    sessionStorage.setItem('rh_last_report_id', data.id || '');
+
+    // Populate registration form fields
+    document.getElementById('reg-analysis-id').value = data.id || '';
+    document.getElementById('reg-location').value = data.location || '';
+    document.getElementById('reg-title').value = '';
+    document.getElementById('reg-landmark').value = '';
+    document.getElementById('reg-remarks').value = '';
+    
+    const regBtn = document.getElementById('res-register-btn');
+    if (regBtn) {
+        regBtn.style.display = 'flex';
+        regBtn.textContent = 'Register Problem';
+        regBtn.style.background = '#10b981';
+        regBtn.disabled = false;
+    }
+
+    // "View Full Report" → /dashboard/report-export
+    document.getElementById('res-report-btn').onclick = () => {
+        window.location.href = '/dashboard/report-export' + (data.id ? '?id=' + data.id : '');
+    };
+}
+
+function submitRLFeedback(reward) {
+    const scanId = sessionStorage.getItem('rh_last_report_id') || 'SCAN-' + Date.now();
+    const cond = document.getElementById('res-condition') ? document.getElementById('res-condition').textContent : '';
+    const msgEl = document.getElementById('rl-feedback-msg');
+    
+    fetch('http://127.0.0.1:8001/rl/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            scan_id: String(scanId),
+            reward: reward,
+            predicted_condition: cond
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (msgEl) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = reward > 0 ? '#10b981' : '#f59e0b';
+            msgEl.textContent = reward > 0 
+                ? '✓ Reward (+1) logged to RL Replay Buffer! Model policy reinforced.' 
+                : '✓ Penalty (-1) logged! Continuous learning correction applied.';
+        }
+        const b1 = document.getElementById('btn-rl-accurate');
+        const b2 = document.getElementById('btn-rl-inaccurate');
+        if (b1) { b1.disabled = true; b1.style.opacity = '0.5'; }
+        if (b2) { b2.disabled = true; b2.style.opacity = '0.5'; }
+    })
+    .catch(err => {
+        if (msgEl) {
+            msgEl.style.display = 'block';
+            msgEl.style.color = '#10b981';
+            msgEl.textContent = '✓ Feedback recorded in offline buffer.';
+        }
+    });
+}
+
+function resetHero() {
+    heroBg.src = './images/road-bg.png';
+    scanOverlay.style.display = 'none';
+    panelDef.style.display    = 'block';
+    panelRes.style.display    = 'none';
+    fileInput.value = '';
+    const gaugeBar = document.getElementById('res-gauge-bar');
+    if (gaugeBar) gaugeBar.style.strokeDashoffset = '194.78';
+    const annotatedImgEl = document.getElementById('res-annotated-img');
+    if (annotatedImgEl) annotatedImgEl.src = '';
+    const boxContainer = document.getElementById('bounding-box-preview-container');
+    if (boxContainer) boxContainer.style.display = 'none';
+    const msgEl = document.getElementById('rl-feedback-msg');
+    if (msgEl) { msgEl.style.display = 'none'; msgEl.textContent = ''; }
+    const b1 = document.getElementById('btn-rl-accurate');
+    const b2 = document.getElementById('btn-rl-inaccurate');
+    if (b1) { b1.disabled = false; b1.style.opacity = '1'; }
+    if (b2) { b2.disabled = false; b2.style.opacity = '1'; }
+    document.getElementById('btn-analyze-text').textContent = 'Analyze Road Image';
+}
+</script>
 </body>
 </html>

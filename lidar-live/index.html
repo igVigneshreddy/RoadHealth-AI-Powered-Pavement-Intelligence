@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="E9mNnGU3HcGMPPGKzFzFVwfJWGrhH2FyMiuyV1bA">
+    <title>RoadHealth AI - Live LiDAR Road Scanner HUD — RoadHealth AI</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --navbar-bg: #050505;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --card-bg: rgba(10, 10, 10, 0.8);
+            --text-muted: #9ca3af;
+            --text-dark-gray: #6b7280;
+            --btn-outline-border: #4b5563;
+            --btn-outline-color: #ffffff;
+            --btn-outline-hover-bg: rgba(255, 255, 255, 0.05);
+            --btn-icon-color: #9ca3af;
+            --btn-icon-border: #374151;
+            --btn-icon-hover-color: #ffffff;
+            
+            --input-bg: #080808;
+            --input-border: rgba(255,255,255,0.08);
+            --input-placeholder: #4b5563;
+            --checkbox-custom-bg: rgba(255,213,0,0.02);
+            --testi-card-bg: rgba(10,10,10,0.6);
+            --btn-social-bg: #0a0a0a;
+            --btn-social-border: rgba(255,255,255,0.05);
+            --btn-social-color: #d1d5db;
+        }
+        
+        html.light-theme,
+        body.light-theme {
+            --bg-color: #f5f6f8;
+            --text-color: #111827;
+            --navbar-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-muted: #4b5563;
+            --text-dark-gray: #888888;
+            --btn-outline-border: #cbd5e1;
+            --btn-outline-color: #111827;
+            --btn-outline-hover-bg: rgba(0, 0, 0, 0.04);
+            --btn-icon-color: #4b5563;
+            --btn-icon-border: #cbd5e1;
+            --btn-icon-hover-color: #111827;
+            
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --input-placeholder: #94a3b8;
+            --checkbox-custom-bg: rgba(255,213,0,0.05);
+            --testi-card-bg: rgba(255, 255, 255, 0.9);
+            --btn-social-bg: #ffffff;
+            --btn-social-border: #cbd5e1;
+            --btn-social-color: #334155;
+        }
+
+        /* Global Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        svg { max-width: 100%; max-height: 100%; }
+        
+        /* Typography */
+        .text-yellow { color: #FFD500; }
+        .text-gray { color: var(--text-muted); }
+        .text-dark-gray { color: var(--text-dark-gray); }
+        .text-center { text-align: center; }
+        
+        /* Layout Utilities */
+        .container { max-width: 1600px; margin: 0 auto; padding: 0 48px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-col { flex-direction: column; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .gap-8 { gap: 32px; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: #FFD500; color: black; padding: 10px 20px; font-size: 14px; }
+        .btn-primary:hover { background: #facc15; }
+        .btn-outline { background: transparent; border: 1px solid var(--btn-outline-border); color: var(--btn-outline-color); padding: 10px 20px; font-size: 14px; }
+        .btn-outline:hover { background: var(--btn-outline-hover-bg); }
+        .btn-icon { padding: 10px; color: var(--btn-icon-color); border: 1px solid var(--btn-icon-border); border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-icon:hover { color: var(--btn-icon-hover-color); border-color: var(--btn-icon-hover-color); }
+        .btn-icon svg { width: 16px; height: 16px; }
+        
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 48px; border-bottom: 1px solid var(--border-color); background: var(--navbar-bg); position: relative; z-index: 50; transition: background-color 0.3s, border-color 0.3s; }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: var(--text-color); letter-spacing: -0.02em; }
+        .nav-logo svg { width: 32px; height: 32px; color: #FFD500; }
+        .nav-logo .tagline { font-size: 10px; color: var(--text-dark-gray); font-weight: 500; display: block; margin-top: -4px; letter-spacing: 0; }
+        .nav-links { display: flex; gap: 32px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+        .nav-links a { position: relative; padding: 8px 0; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text-color); }
+        .nav-links a.active { color: var(--text-color); }
+        .nav-links a.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #FFD500; }
+        .nav-actions { display: flex; align-items: center; gap: 16px; }
+        
+        /* Footer */
+        .footer { background: var(--navbar-bg); border-top: 1px solid var(--border-color); padding: 64px 48px 24px; margin-top: 64px; transition: background-color 0.3s, border-color 0.3s; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr; gap: 40px; margin-bottom: 64px; max-width: 1600px; margin-left: auto; margin-right: auto; }
+        .footer-col h3 { color: var(--text-color); font-size: 14px; font-weight: 700; margin-bottom: 24px; }
+        .footer-col ul { display: flex; flex-direction: column; gap: 12px; }
+        .footer-col a { color: var(--text-muted); font-size: 13px; transition: color 0.2s; }
+        .footer-col a:hover { color: #FFD500; }
+        .footer-logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--text-color); }
+        .footer-logo svg { width: 24px; height: 24px; color: #FFD500; }
+        .footer-desc { color: var(--text-dark-gray); font-size: 13px; line-height: 1.6; max-width: 250px; }
+        .footer-contact { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
+        .footer-contact svg { width: 16px; height: 16px; color: var(--text-dark-gray); }
+        .footer-social { display: flex; gap: 16px; margin-top: 24px; }
+        .footer-social a { color: var(--text-dark-gray); transition: color 0.2s; }
+        .footer-social a:hover { color: #FFD500; }
+        .footer-social svg { width: 20px; height: 20px; }
+        .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-dark-gray); font-size: 12px; max-width: 1600px; margin: 0 auto; }
+        .footer-bottom-links { display: flex; gap: 24px; }
+        
+        /* User Profile in Navbar (for logged in states) */
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text-color); }
+        .user-role { font-size: 11px; color: var(--text-dark-gray); }
+
+        /* Notification Dropdown */
+        .notif-bell-wrap { position: relative; cursor: pointer; }
+        .notif-bell { background: transparent; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+        .notif-bell:hover { color: #FFD500; }
+        .notif-bell svg { width: 20px; height: 20px; }
+        .notif-badge { position: absolute; top: 0; right: 0; background: #ef4444; color: white; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid var(--bg-color); }
+        
+        .notif-dropdown { position: absolute; top: calc(100% + 12px); right: -10px; width: 340px; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 213, 0, 0.2); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 100; overflow: hidden; }
+        .notif-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        .notif-header { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; align-items: center; }
+        .notif-title { font-size: 14px; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px; }
+        .notif-mark-read { font-size: 12px; color: #FFD500; cursor: pointer; font-weight: 600; }
+        .notif-mark-read:hover { text-decoration: underline; }
+        
+        .notif-list { max-height: 320px; overflow-y: auto; }
+        .notif-list::-webkit-scrollbar { width: 4px; }
+        .notif-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        
+        .notif-item { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); display: flex; gap: 12px; transition: background 0.2s; cursor: pointer; position: relative; }
+        .notif-item:hover { background: rgba(255, 255, 255, 0.03); }
+        .notif-item.unread::before { content: ''; position: absolute; left: 8px; top: 24px; width: 6px; height: 6px; border-radius: 50%; background: #FFD500; }
+        
+        .notif-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .notif-icon.info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .notif-icon.success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .notif-icon.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .notif-icon.critical { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .notif-icon svg { width: 18px; height: 18px; }
+        
+        .notif-content { display: flex; flex-direction: column; gap: 4px; }
+        .notif-text { font-size: 13px; color: #e5e7eb; line-height: 1.4; }
+        .notif-time { font-size: 11px; color: #6b7280; font-weight: 500; }
+        
+        .notif-footer { padding: 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; }
+        .notif-view-all { background: transparent; border: none; color: #9ca3af; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.2s; width: 100%; padding: 8px; border-radius: 6px; }
+        .notif-view-all:hover { background: rgba(255, 255, 255, 0.03); color: white; }
+
+        /* Unified Light Mode Stylesheet Overrides */
+        html.light-theme,
+        html.light-theme body,
+        body.light-theme {
+            background-color: var(--bg-color) !important;
+            background: var(--bg-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Hero Area Overrides on Welcome Page */
+        html.light-theme main > div[style*="background"] {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+        
+        html.light-theme .hero-bg img {
+            opacity: 0.25 !important;
+        }
+        
+        html.light-theme .ai-label {
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.6) !important;
+        }
+        
+        html.light-theme .detect-label {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: #FFD500 !important;
+        }
+        
+        html.light-theme .detect-box {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .trust-badge {
+            color: #374151 !important;
+        }
+        
+        html.light-theme #upload-hint {
+            color: #4b5563 !important;
+        }
+
+        /* Sidebar & Sidebar components */
+        html.light-theme .sidebar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            font-weight: 700 !important;
+            border-left-color: #FFD500 !important;
+        }
+        
+        html.light-theme .sidebar-premium {
+            background: linear-gradient(135deg, rgba(255, 213, 0, 0.15) 0%, rgba(255, 213, 0, 0.03) 100%) !important;
+            border: 1px solid rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .sidebar-premium h4 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-premium p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang {
+            border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .nav-divider {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Topbar and Header Layouts */
+        html.light-theme .topbar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .topbar-title,
+        html.light-theme .topbar h2,
+        html.light-theme .topbar h1 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .topbar-sub {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .search-bar {
+            background: rgba(0, 0, 0, 0.03) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .search-bar svg {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .search-bar input {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .search-bar input::placeholder {
+            color: #94a3b8 !important;
+        }
+        
+        /* Main Content Container wrappers */
+        html.light-theme .main-area,
+        html.light-theme .dashboard-layout,
+        html.light-theme .result-layout,
+        html.light-theme .maint-layout,
+        html.light-theme .dashboard-content,
+        html.light-theme .content-scrollable,
+        html.light-theme .main-scrollable {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+
+        /* Headings & Text */
+        html.light-theme h1,
+        html.light-theme h2,
+        html.light-theme h3,
+        html.light-theme h4,
+        html.light-theme h5,
+        html.light-theme h6,
+        html.light-theme .page-header h1,
+        html.light-theme .header-left h1,
+        html.light-theme .topbar-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .text-muted,
+        html.light-theme .text-gray,
+        html.light-theme .stat-title,
+        html.light-theme .kpi-lbl,
+        html.light-theme .control-lbl,
+        html.light-theme .meta-label,
+        html.light-theme .in-lbl,
+        html.light-theme .chip-label,
+        html.light-theme .pci-label,
+        html.light-theme .field-label,
+        html.light-theme .header-left p,
+        html.light-theme .loc-lbl {
+            color: #4b5563 !important;
+        }
+
+        /* Cards & Panels */
+        html.light-theme .card,
+        html.light-theme .panel,
+        html.light-theme .cc-panel,
+        html.light-theme .kpi-card,
+        html.light-theme .stat-card,
+        html.light-theme .auth-item,
+        html.light-theme .staff-item,
+        html.light-theme .insight-box,
+        html.light-theme .recom-box,
+        html.light-theme .detection-item,
+        html.light-theme .gov-logos,
+        html.light-theme .modal-box,
+        html.light-theme .card-wrap,
+        html.light-theme .auth-badge,
+        html.light-theme .bottom-flow-wrap,
+        html.light-theme .info-card,
+        html.light-theme .upload-card,
+        html.light-theme .demo-badge,
+        html.light-theme .v-hist-item,
+        html.light-theme .v-chart-card {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+        }
+        
+        html.light-theme .card-title,
+        html.light-theme .panel-title,
+        html.light-theme .cc-title,
+        html.light-theme .modal-title,
+        html.light-theme .auth-name,
+        html.light-theme .staff-name,
+        html.light-theme .meta-value,
+        html.light-theme .pci-number,
+        html.light-theme .chip-value,
+        html.light-theme .in-val:not(.red),
+        html.light-theme .stat-value,
+        html.light-theme .kpi-val:not(.red),
+        html.light-theme .det-label,
+        html.light-theme .loc-title,
+        html.light-theme .flow-step-lbl,
+        html.light-theme .db-title-col h2,
+        html.light-theme .metric-val:not(.red),
+        html.light-theme .v-hist-title,
+        html.light-theme .v-gauge-text span[style*="color: var(--text-color)"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .loc-val,
+        html.light-theme .summary-item .val,
+        html.light-theme .flow-step-sub,
+        html.light-theme .v-hist-sub {
+            color: #374151 !important;
+        }
+
+        /* KPI / Widget Indicators styling overrides */
+        html.light-theme .kpi-icon,
+        html.light-theme .stat-icon,
+        html.light-theme .auth-icon:not(.orange):not(.blue) {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .kpi-icon.red {
+            background: rgba(239, 68, 68, 0.1) !important;
+            color: #ef4444 !important;
+        }
+        
+        html.light-theme .kpi-card.critical {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+        
+        html.light-theme .insight-box.warning {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        /* Forms, inputs, select selectors */
+        html.light-theme select,
+        html.light-theme input[type="text"],
+        html.light-theme input[type="password"],
+        html.light-theme input[type="email"],
+        html.light-theme textarea,
+        html.light-theme .select-staff,
+        html.light-theme .field-input,
+        html.light-theme .field-textarea,
+        html.light-theme .field-select,
+        html.light-theme .form-input,
+        html.light-theme .input-field {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme select:focus,
+        html.light-theme input[type="text"]:focus,
+        html.light-theme textarea:focus,
+        html.light-theme .select-staff:focus,
+        html.light-theme .field-input:focus,
+        html.light-theme .field-textarea:focus,
+        html.light-theme .field-select:focus,
+        html.light-theme .form-input:focus,
+        html.light-theme .input-field:focus {
+            border-color: #FFD500 !important;
+            box-shadow: 0 0 0 2px rgba(255, 213, 0, 0.2) !important;
+        }
+
+        /* Tables layout override styling */
+        html.light-theme table th {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme table td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            color: #374151 !important;
+        }
+        
+        html.light-theme table tr:hover td {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme td .td-scan div div {
+            color: #111827 !important;
+        }
+
+        /* Lists & Items (Request queues, timelines, staff list) */
+        html.light-theme .req-item {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .req-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .req-item.active {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .req-id {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .req-loc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .cc-header {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-timeline-line {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-dot {
+            border-color: #ffffff !important;
+            background: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .status-node.active .status-dot {
+            background: #FFD500 !important;
+        }
+        
+        html.light-theme .status-node.active .status-desc {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .status-desc {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .status-time {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .status-node.pending-node .status-desc {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .summary-item {
+            border-bottom-color: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Buttons & Actions in light theme */
+        html.light-theme .btn-reports,
+        html.light-theme .btn-outline,
+        html.light-theme .btn-back,
+        html.light-theme .zoom-tool {
+            color: #374151 !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .btn-reports:hover,
+        html.light-theme .btn-outline:hover,
+        html.light-theme .btn-back:hover,
+        html.light-theme .zoom-tool:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+            border-color: #94a3b8 !important;
+        }
+        
+        html.light-theme .action-btn,
+        html.light-theme .panel-action,
+        html.light-theme .f-link {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .action-btn:hover,
+        html.light-theme .panel-action:hover,
+        html.light-theme .f-link:hover {
+            color: #ff9900 !important;
+        }
+        
+        html.light-theme .nav-badge-ai {
+            background: #b28000 !important;
+            color: white !important;
+        }
+
+        /* Maps overlays and items styling */
+        html.light-theme .map-container {
+            background: #e2e8f0 !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-svg,
+        html.light-theme .map-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .map-overlay {
+            background: linear-gradient(0deg, #ffffff 0%, transparent 40%) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl div {
+            color: #111827 !important;
+        }
+
+        /* Upload and drop zones */
+        html.light-theme .scan-upload-zone,
+        html.light-theme .drop-zone,
+        html.light-theme .upload-drag-box,
+        html.light-theme .v-dropzone,
+        html.light-theme #panel-camera {
+            border: 2px dashed rgba(0, 0, 0, 0.15) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .scan-upload-zone:hover,
+        html.light-theme .drop-zone:hover,
+        html.light-theme .drop-zone.drag-over,
+        html.light-theme .upload-drag-box:hover,
+        html.light-theme .v-dropzone:hover,
+        html.light-theme #panel-camera:hover {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.04) !important;
+        }
+        
+        html.light-theme .scan-upload-zone div,
+        html.light-theme .drop-zone div:not(.format-badge),
+        html.light-theme .upload-drag-box span,
+        html.light-theme .v-dropzone div {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .scan-upload-zone #upload-prompt div:first-child,
+        html.light-theme .drop-zone div[style*="font-weight: 800"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .format-badge {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .step-num {
+            background: rgba(255, 213, 0, 0.15) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .demo-badge {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.2) !important;
+        }
+        
+        html.light-theme .v-progress {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* AI Assistant specific elements overrides */
+        html.light-theme .chat-box {
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .chat-bubble {
+            background: #e5e7eb !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-bubble.ai {
+            background: rgba(255, 213, 0, 0.1) !important;
+            border: 1px solid rgba(255, 213, 0, 0.2) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-input-wrap input {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        /* Interactive metrics/buttons on Citizen panel */
+        html.light-theme .metric-btn-box {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        html.light-theme .metric-btn-box:hover {
+            background: rgba(0, 0, 0, 0.01) !important;
+            border-color: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .metric-btn-box.active {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .metric-val {
+            color: #111827 !important;
+        }
+
+        /* Modals and overlays overrides */
+        html.light-theme .modal-overlay {
+            background: rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        html.light-theme .modal-box {
+            background: #ffffff !important;
+            border-color: rgba(255, 213, 0, 0.5) !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .modal-box p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .modal-box span {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box span[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box div[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-close {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .modal-close:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .scan-active-line {
+            box-shadow: 0 0 10px #FFD500 !important;
+        }
+
+        /* Flow steps nodes styling */
+        html.light-theme .flow-step-icon {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .flow-steps::after {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Notifications & Notification list panel page overrides */
+        html.light-theme .notif-dropdown {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .notif-header {
+            border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .notif-mark-read {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .notif-item {
+            border-bottom-color: rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .notif-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .notif-text {
+            color: #374151 !important;
+        }
+        
+        html.light-theme .notif-time {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .notif-footer {
+            border-top-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-view-all {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .notif-view-all:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+            color: #111827 !important;
+        }
+
+        /* Onboarding register pipeline specific rules */
+        html.light-theme .pipeline-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .pipeline-step {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .pipeline-step.active {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.completed {
+            border-color: rgba(34,197,94,0.4) !important;
+            background: rgba(34,197,94,0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.pending .step-icon {
+            background: rgba(0, 0, 0, 0.05) !important;
+            color: #6b7280 !important;
+            border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .step-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .step-desc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab.active {
+            background: #FFD500 !important;
+            color: black !important;
+        }
+        
+        html.light-theme .role-tab:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .pipeline-connector {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Onboarding login overlay specific rules */
+        html.light-theme .defect-overlay-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .defect-road-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .defect-callout {
+            background: rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+        }
+        
+        html.light-theme .callout-sub {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .callout-patch,
+        html.light-theme .callout-crack {
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .callout-line:not(.line-pothole) {
+            background: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .testi-card {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .testi-quote,
+        html.light-theme .testi-name,
+        html.light-theme .testi-role {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .testi-avatar {
+            background: #f3f4f6 !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-selector {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-btn {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-btn.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .role-btn:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.03) !important;
+        }
+    </style>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    body { background: #040507; overflow: hidden; }
+    .hud-shell {
+        position: relative;
+        width: 100vw;
+        height: calc(100vh - 73px);
+        background: #020305;
+        overflow: hidden;
+        font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Main Live Viewport */
+    .hud-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle at center, #0e131b 0%, #030406 100%);
+    }
+    #hud-canvas {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+    }
+    #raw-video { display: none; }
+
+    /* Top Telemetry Strip */
+    .hud-topbar {
+        position: absolute;
+        top: 14px;
+        left: 16px;
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        background: rgba(8, 10, 14, 0.82);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 213, 0, 0.28);
+        border-radius: 12px;
+        padding: 8px 14px;
+    }
+    .hud-pill {
+        display: flex;
+        flex-direction: column;
+        padding: 0 8px;
+        border-right: 1px solid rgba(255,255,255,0.08);
+    }
+    .hud-pill:last-child { border-right: none; }
+    .hud-k { font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #9ca3af; }
+    .hud-v { font-size: 14px; font-weight: 800; color: #fff; }
+
+    /* Direction / Heading Banner (Top Center) */
+    .hud-compass {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 20;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: rgba(8, 10, 14, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(34, 197, 94, 0.35);
+        border-radius: 999px;
+        padding: 6px 16px;
+        color: #e5e7eb;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    .compass-arrow {
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        background: rgba(34, 197, 94, 0.16);
+        color: #22c55e;
+        display: flex; align-items: center; justify-content: center;
+        transition: transform 0.25s ease;
+    }
+
+    /* Small Dockable Corner Rectangle (Minimap + Heatmap + Direction Line) */
+    .corner-dock {
+        position: absolute;
+        right: 16px;
+        z-index: 25;
+        width: 290px;
+        background: rgba(8, 10, 14, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 213, 0, 0.35);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+        transition: top 0.25s ease, bottom 0.25s ease;
+    }
+    .corner-dock.dock-top { top: 14px; bottom: auto; }
+    .corner-dock.dock-bottom { bottom: 78px; top: auto; }
+
+    .dock-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        background: rgba(255, 255, 255, 0.03);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .dock-tabs { display: flex; gap: 4px; }
+    .dock-tab {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        background: rgba(255,255,255,0.06);
+        color: #9ca3af;
+    }
+    .dock-tab.active { background: #FFD500; color: #000; }
+
+    .dock-body {
+        position: relative;
+        width: 100%;
+        height: 170px;
+        background: #06080c;
+    }
+    #hud-minimap { width: 100%; height: 100%; }
+    #hud-heatmap-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+    .dock-split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        height: 100%;
+    }
+    .dock-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 10px;
+        font-size: 10px;
+        color: #9ca3af;
+        border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    /* Bottom Control Bar */
+    .hud-controls {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 25;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+        background: rgba(8, 10, 14, 0.88);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 999px;
+        padding: 8px 14px;
+    }
+    .hud-btn {
+        border: none;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s;
+    }
+    .btn-primary-y { background: #FFD500; color: #000; }
+    .btn-primary-y:hover { background: #fde047; }
+    .btn-dark { background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.12); }
+    .btn-dark:hover { background: rgba(255,255,255,0.16); }
+    .btn-rec { background: #ef4444; color: #fff; }
+    .btn-rec.recording { animation: pulseRec 1.1s infinite; }
+    @keyframes pulseRec { 0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.65); } 50% { box-shadow: 0 0 0 10px rgba(239,68,68,0); } }
+
+    .idle-banner {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        color: #9ca3af;
+        text-align: center;
+        padding: 24px;
+        pointer-events: none;
+    }
+    .idle-banner h2 { color: #fff; font-size: 20px; font-weight: 800; margin: 0; }
+    .idle-banner p { max-width: 480px; font-size: 13px; line-height: 1.5; margin: 0; }
+</style>
+</head>
+<body>
+        <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <img src="../images/logo.png" alt="RoadHealth AI Logo" style="height: 36px; width: auto; object-fit: contain;">
+            <div>
+                RoadHealth AI
+                <span class="tagline">AI-Powered Pavement Intelligence</span>
+            </div>
+        </div>
+        
+        <div class="nav-links">
+            <a href="../index.html" class="">Home</a>
+            <a href="../features/index.html" class="">Features</a>
+            <a href="../how-it-works/index.html" class="">How It Works</a>
+            <a href="../lidar-live/index.html" class="">Dashboard</a>
+            <a href="../pricing/index.html" class="">Pricing</a>
+            <a href="../about/index.html" class="">About Us</a>
+            <a href="../contact/index.html" class="">Contact</a>
+        </div>
+        
+        <div class="nav-actions">
+            <button class="btn-icon" id="theme-toggle" title="Toggle Light/Dark Theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            
+                            <!-- Logged out state -->
+                <button class="btn btn-outline" onclick="window.location.href='/login';">Login</button>
+                <button class="btn btn-primary" onclick="window.location.href='/register';">
+                    Get Started
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                    </div>
+    </nav>
+    
+    <main>
+        <div class="hud-shell">
+    <!-- Main Video + LiDAR Composite Canvas -->
+    <div class="hud-stage">
+        <video id="raw-video" playsinline muted autoplay loop></video>
+        <canvas id="hud-canvas" width="960" height="540"></canvas>
+        <div class="idle-banner" id="idle-banner">
+            <div style="font-size:36px;">📡</div>
+            <h2>Live LiDAR 3D Road Scanner</h2>
+            <p>Start your rear camera or load a road video to analyze pavement depth, color-code cracks &amp; potholes inside the road corridor, track heading direction, and record a LiDAR survey video.</p>
+        </div>
+    </div>
+
+    <!-- Top-Left Real-Time Depth & PCI Telemetry -->
+    <div class="hud-topbar">
+        <div class="hud-pill">
+            <span class="hud-k">Live PCI</span>
+            <span class="hud-v" id="hud-pci" style="color:#10b981;">—</span>
+        </div>
+        <div class="hud-pill">
+            <span class="hud-k">Condition</span>
+            <span class="hud-v" id="hud-cond">Ready</span>
+        </div>
+        <div class="hud-pill">
+            <span class="hud-k">3D Depth Dip</span>
+            <span class="hud-v" id="hud-depth" style="color:#FFD500;">0.00 m</span>
+        </div>
+        <div class="hud-pill">
+            <span class="hud-k">Distress</span>
+            <span class="hud-v" id="hud-distress">0.0%</span>
+        </div>
+        <div class="hud-pill">
+            <span class="hud-k">Latency</span>
+            <span class="hud-v" id="hud-ms">—</span>
+        </div>
+        <div class="hud-pill">
+            <span class="hud-k">Road Gate</span>
+            <span class="hud-v" id="hud-gate" style="color:#10b981;">ROAD ONLY</span>
+        </div>
+    </div>
+
+    <!-- Top-Center Live Direction of Movement & Heading -->
+    <div class="hud-compass">
+        <div class="compass-arrow" id="compass-arrow">▲</div>
+        <span id="hud-heading-text">HEADING: N (0°)</span>
+        <span style="color:#6b7280;">|</span>
+        <span id="hud-speed-text" style="color:#FFD500;">0 km/h</span>
+    </div>
+
+    <!-- Small Dockable Corner Rectangle: Minimap + 3D Depth Heatmap + Direction Line -->
+    <div class="corner-dock dock-bottom" id="corner-dock">
+        <div class="dock-header">
+            <div class="dock-tabs">
+                <button type="button" class="dock-tab active" id="tab-minimap" onclick="setDockMode('minimap')">Minimap</button>
+                <button type="button" class="dock-tab" id="tab-heatmap" onclick="setDockMode('heatmap')">3D Heatmap</button>
+                <button type="button" class="dock-tab" id="tab-split" onclick="setDockMode('split')">Split</button>
+            </div>
+            <button type="button" class="dock-tab" id="btn-toggle-dock-pos" onclick="toggleDockPosition()" title="Move corner widget Top / Bottom">⬆ Top</button>
+        </div>
+        <div class="dock-body" id="dock-body">
+            <div id="hud-minimap"></div>
+            <img id="hud-heatmap-img" alt="Live 3D Depth & Damage Heatmap" />
+        </div>
+        <div class="dock-footer">
+            <span id="dock-gps-label">GPS: Waiting...</span>
+            <span style="color:#22c55e;font-weight:700;">● LiDAR Active</span>
+        </div>
+    </div>
+
+    <!-- Bottom HUD Controls -->
+    <div class="hud-controls">
+        <button type="button" class="hud-btn btn-primary-y" id="btn-start-cam" onclick="startLiveCamera()">📷 Start Camera</button>
+        <label class="hud-btn btn-dark" style="margin:0;">
+            🎞 Load Road Video
+            <input type="file" id="input-local-video" accept="video/*" style="display:none;" onchange="loadLocalVideo(this)" />
+        </label>
+        <button type="button" class="hud-btn btn-dark" id="btn-toggle-roadonly" onclick="toggleRoadOnly()" style="background:#10b981;color:#000;">🛣️ Road-Only: ON</button>
+        <button type="button" class="hud-btn btn-dark" id="btn-toggle-ai" onclick="toggleAIScan()">⚡ Pause AI</button>
+        <button type="button" class="hud-btn btn-rec" id="btn-record-hud" onclick="toggleRecording()">● Record Video</button>
+        <a href="../lidar-live/index.html" class="hud-btn btn-dark" style="text-decoration:none;">↩ Back</a>
+    </div>
+</div>
+    </main>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                // Update SVG icon based on current theme
+                const updateIcon = () => {
+                    const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme');
+                    themeToggle.innerHTML = isLight 
+                        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>` // Sun icon
+                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>`; // Moon icon
+                };
+
+                // Initialize state from documentElement class (applied by head script)
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-theme');
+                    updateIcon();
+                }
+
+                themeToggle.addEventListener('click', function () {
+                    document.documentElement.classList.toggle('light-theme');
+                    document.body.classList.toggle('light-theme');
+                    const currentTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+                    localStorage.setItem('theme', currentTheme);
+                    updateIcon();
+                    
+                    // Dispatch a global event so that child views can update their theme states if needed
+                    window.dispatchEvent(new Event('themeChanged'));
+                });
+            }
+        });
+    </script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const API_STREAM_URL = (localStorage.getItem('rh_api_url') || 'http://127.0.0.1:8001').replace(/\/+$/, '') + '/lidar-stream-frame';
+const videoEl   = document.getElementById('raw-video');
+const canvasEl  = document.getElementById('hud-canvas');
+const ctx       = canvasEl.getContext('2d');
+const captureCv = document.createElement('canvas');
+const captureCx = captureCv.getContext('2d');
+
+let aiEnabled = true;
+let roadOnlyView = true;
+let isSendingFrame = false;
+let latestOverlayImg = null;
+let mediaStream = null;
+let mediaRecorder = null;
+let recordedChunks = [];
+let currentHeading = 0;
+let currentSpeedKmh = 0;
+let gpsTrail = [];
+let dockPos = 'bottom';
+let dockMode = 'minimap';
+
+// 1. Initialize Compact Dark Minimap with Direction Line
+const miniMap = L.map('hud-minimap', { zoomControl: false, attributionControl: false }).setView([12.9716, 77.5946], 16);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 19 }).addTo(miniMap);
+const trailLine = L.polyline([], { color: '#22c55e', weight: 4, opacity: 0.9 }).addTo(miniMap);
+const headingLine = L.polyline([], { color: '#FFD500', weight: 3, dashArray: '5,5' }).addTo(miniMap);
+const posMarker = L.circleMarker([12.9716, 77.5946], { radius: 6, color: '#FFD500', fillColor: '#22c55e', fillOpacity: 1 }).addTo(miniMap);
+
+function degToCardinal(deg) {
+    const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    return dirs[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
+}
+
+function updateCompassUI(deg, speedKmh) {
+    currentHeading = deg;
+    currentSpeedKmh = speedKmh;
+    document.getElementById('compass-arrow').style.transform = `rotate(${deg}deg)`;
+    document.getElementById('hud-heading-text').textContent = `HEADING: ${degToCardinal(deg)} (${Math.round(deg)}°)`;
+    document.getElementById('hud-speed-text').textContent = `${Math.round(speedKmh)} km/h`;
+}
+
+// Live GPS + Heading Watcher
+if (navigator.geolocation) {
+    navigator.geolocation.watchPosition(pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        const hdg = (pos.coords.heading !== null && !isNaN(pos.coords.heading)) ? pos.coords.heading : currentHeading;
+        const spd = (pos.coords.speed !== null && !isNaN(pos.coords.speed)) ? pos.coords.speed * 3.6 : 0;
+        updateCompassUI(hdg, spd);
+
+        gpsTrail.push([lat, lng]);
+        if (gpsTrail.length > 120) gpsTrail.shift();
+        trailLine.setLatLngs(gpsTrail);
+        posMarker.setLatLng([lat, lng]);
+        miniMap.panTo([lat, lng], { animate: true, duration: 0.4 });
+
+        // Project 60m forward direction line on minimap
+        const rad = hdg * Math.PI / 180.0;
+        const dLat = 0.00055 * Math.cos(rad);
+        const dLng = 0.00055 * Math.sin(rad) / Math.max(0.2, Math.cos(lat * Math.PI / 180.0));
+        headingLine.setLatLngs([[lat, lng], [lat + dLat, lng + dLng]]);
+        document.getElementById('dock-gps-label').textContent = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+    }, () => {
+        document.getElementById('dock-gps-label').textContent = 'GPS: Simulated Corridor';
+    }, { enableHighAccuracy: true, maximumAge: 1000 });
+}
+
+// Device compass fallback for stationary mobile phones
+window.addEventListener('deviceorientation', e => {
+    if (e.alpha !== null && !isNaN(e.alpha)) {
+        updateCompassUI((360 - e.alpha) % 360, currentSpeedKmh);
+    }
+});
+
+// Corner Dock Controls (Top/Bottom + Minimap/Heatmap/Split)
+function toggleDockPosition() {
+    const dock = document.getElementById('corner-dock');
+    const btn = document.getElementById('btn-toggle-dock-pos');
+    if (dockPos === 'bottom') {
+        dockPos = 'top';
+        dock.classList.remove('dock-bottom');
+        dock.classList.add('dock-top');
+        btn.textContent = '⬇ Bottom';
+    } else {
+        dockPos = 'bottom';
+        dock.classList.remove('dock-top');
+        dock.classList.add('dock-bottom');
+        btn.textContent = '⬆ Top';
+    }
+}
+
+function setDockMode(mode) {
+    dockMode = mode;
+    const body = document.getElementById('dock-body');
+    const mapEl = document.getElementById('hud-minimap');
+    const hmEl  = document.getElementById('hud-heatmap-img');
+    ['minimap', 'heatmap', 'split'].forEach(k => {
+        document.getElementById('tab-' + k).classList.toggle('active', k === mode);
+    });
+    body.classList.toggle('dock-split', mode === 'split');
+    if (mode === 'minimap') {
+        mapEl.style.display = 'block';
+        hmEl.style.display  = 'none';
+    } else if (mode === 'heatmap') {
+        mapEl.style.display = 'none';
+        hmEl.style.display  = 'block';
+    } else {
+        mapEl.style.display = 'block';
+        hmEl.style.display  = 'block';
+    }
+    setTimeout(() => miniMap.invalidateSize(), 80);
+}
+
+// 2. Camera & Local Video Sources
+async function startLiveCamera() {
+    try {
+        if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+        });
+        videoEl.srcObject = mediaStream;
+        await videoEl.play();
+        document.getElementById('idle-banner').style.display = 'none';
+    } catch (err) {
+        alert('Camera unavailable (' + err.message + '). You can load any local road video using "Load Road Video" to test the Live LiDAR HUD!');
+    }
+}
+
+function loadLocalVideo(input) {
+    if (!input.files || !input.files[0]) return;
+    if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+    }
+    videoEl.srcObject = null;
+    videoEl.src = URL.createObjectURL(input.files[0]);
+    videoEl.play();
+    document.getElementById('idle-banner').style.display = 'none';
+}
+
+function toggleRoadOnly() {
+    roadOnlyView = !roadOnlyView;
+    const b = document.getElementById('btn-toggle-roadonly');
+    if (b) {
+        b.textContent = roadOnlyView ? '🛣️ Road-Only: ON' : '🛣️ Road-Only: OFF';
+        b.style.background = roadOnlyView ? '#10b981' : 'rgba(20, 20, 24, 0.92)';
+        b.style.color = roadOnlyView ? '#000' : '#fff';
+    }
+}
+
+function toggleAIScan() {
+    aiEnabled = !aiEnabled;
+    document.getElementById('btn-toggle-ai').textContent = aiEnabled ? '⚡ Pause AI' : '▶ Resume AI';
+}
+
+// 3. Continuous Canvas Render Loop + Async AI LiDAR Frame Streaming
+function drawLoop() {
+    if (videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        if (canvasEl.width !== videoEl.videoWidth || canvasEl.height !== videoEl.videoHeight) {
+            canvasEl.width = videoEl.videoWidth;
+            canvasEl.height = videoEl.videoHeight;
+        }
+        if (aiEnabled && latestOverlayImg && latestOverlayImg.complete) {
+            ctx.drawImage(latestOverlayImg, 0, 0, canvasEl.width, canvasEl.height);
+        } else {
+            ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
+        }
+    }
+    requestAnimationFrame(drawLoop);
+}
+requestAnimationFrame(drawLoop);
+
+async function streamNextFrame() {
+    if (aiEnabled && !isSendingFrame && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+        isSendingFrame = true;
+        try {
+            const targetW = 480;
+            const targetH = Math.max(180, Math.round(videoEl.videoHeight * (targetW / videoEl.videoWidth)));
+            captureCv.width = targetW;
+            captureCv.height = targetH;
+            captureCx.drawImage(videoEl, 0, 0, targetW, targetH);
+
+            const blob = await new Promise(resolve => captureCv.toBlob(resolve, 'image/jpeg', 0.78));
+            if (blob) {
+                const fd = new FormData();
+                fd.append('file', blob, 'stream_frame.jpg');
+                const resp = await fetch(`${API_STREAM_URL}?heading_deg=${encodeURIComponent(currentHeading)}&road_only_view=${roadOnlyView ? 'true' : 'false'}`, {
+                    method: 'POST',
+                    body: fd
+                });
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (data.overlay_frame) {
+                        const img = new Image();
+                        img.onload = () => { latestOverlayImg = img; };
+                        img.src = data.overlay_frame;
+                    }
+                    if (data.heatmap_mini) {
+                        document.getElementById('hud-heatmap-img').src = data.heatmap_mini;
+                    }
+                    const isRoadOk = data.is_road !== false;
+                    const gateEl = document.getElementById('hud-gate');
+                    if (gateEl) {
+                        if (!isRoadOk) {
+                            gateEl.textContent = data.photobomb_blocked ? 'PHOTOBOMB BLOCKED' : 'NOT A ROAD';
+                            gateEl.style.color = '#ef4444';
+                        } else if (data.photobomb_masked) {
+                            gateEl.textContent = 'PEOPLE MASKED';
+                            gateEl.style.color = '#f59e0b';
+                        } else {
+                            gateEl.textContent = 'ROAD ONLY';
+                            gateEl.style.color = '#10b981';
+                        }
+                    }
+                    const pci = data.pci_score ?? 100;
+                    const pciEl = document.getElementById('hud-pci');
+                    pciEl.textContent = isRoadOk ? `${pci}/100` : 'REJECTED';
+                    pciEl.style.color = !isRoadOk ? '#ef4444' : (pci < 55 ? '#ef4444' : (pci < 75 ? '#f59e0b' : '#10b981'));
+                    document.getElementById('hud-cond').textContent = isRoadOk ? `${data.condition} (${data.severity})` : (data.photobomb_blocked ? 'Photobombing!' : 'Not a Road');
+                    const gf = data.geometric_features || {};
+                    document.getElementById('hud-depth').textContent = `${(gf.max_depression_depth_m ?? 0).toFixed(2)} m`;
+                    document.getElementById('hud-distress').textContent = `${(gf.total_3d_distress_pct ?? 0).toFixed(1)}%`;
+                    document.getElementById('hud-ms').textContent = `${Math.round(data.processing_ms ?? 0)} ms`;
+                }
+            }
+        } catch (e) {
+            console.warn('LiDAR stream frame error:', e);
+        } finally {
+            isSendingFrame = false;
+        }
+    }
+    setTimeout(streamNextFrame, 250);
+}
+streamNextFrame();
+
+// 4. Record Composite LiDAR HUD Video (.webm download)
+function toggleRecording() {
+    const btn = document.getElementById('btn-record-hud');
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.classList.remove('recording');
+        btn.textContent = '● Record Video';
+        return;
+    }
+    recordedChunks = [];
+    const stream = canvasEl.captureStream(24);
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+    mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+        const blob = new Blob(recordedChunks, { type: 'video/webm' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `roadhealth_lidar_hud_${Date.now()}.webm`;
+        a.click();
+    };
+    mediaRecorder.start(500);
+    btn.classList.add('recording');
+    btn.textContent = '⏹ Stop & Save';
+}
+</script>
+</body>
+</html>
