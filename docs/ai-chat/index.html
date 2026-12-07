@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.documentElement.classList.add('light-theme');
+            }
+        })();
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="UuFz2EFAm15OM12pQIjdDyAmGbiISU4YJykukkTy">
+    <title>RoadHealth AI - Dashboard</title>
+    <link rel="icon" type="image/png" href="../images/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-color: #ffffff;
+            --navbar-bg: #050505;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --card-bg: rgba(10, 10, 10, 0.8);
+            --text-muted: #9ca3af;
+            --text-dark-gray: #6b7280;
+            --btn-outline-border: #4b5563;
+            --btn-outline-color: #ffffff;
+            --btn-outline-hover-bg: rgba(255, 255, 255, 0.05);
+            --btn-icon-color: #9ca3af;
+            --btn-icon-border: #374151;
+            --btn-icon-hover-color: #ffffff;
+            
+            --input-bg: #080808;
+            --input-border: rgba(255,255,255,0.08);
+            --input-placeholder: #4b5563;
+            --checkbox-custom-bg: rgba(255,213,0,0.02);
+            --testi-card-bg: rgba(10,10,10,0.6);
+            --btn-social-bg: #0a0a0a;
+            --btn-social-border: rgba(255,255,255,0.05);
+            --btn-social-color: #d1d5db;
+        }
+        
+        html.light-theme,
+        body.light-theme {
+            --bg-color: #f5f6f8;
+            --text-color: #111827;
+            --navbar-bg: #ffffff;
+            --border-color: rgba(0, 0, 0, 0.08);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-muted: #4b5563;
+            --text-dark-gray: #888888;
+            --btn-outline-border: #cbd5e1;
+            --btn-outline-color: #111827;
+            --btn-outline-hover-bg: rgba(0, 0, 0, 0.04);
+            --btn-icon-color: #4b5563;
+            --btn-icon-border: #cbd5e1;
+            --btn-icon-hover-color: #111827;
+            
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --input-placeholder: #94a3b8;
+            --checkbox-custom-bg: rgba(255,213,0,0.05);
+            --testi-card-bg: rgba(255, 255, 255, 0.9);
+            --btn-social-bg: #ffffff;
+            --btn-social-border: #cbd5e1;
+            --btn-social-color: #334155;
+        }
+
+        /* Global Reset & Base */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); -webkit-font-smoothing: antialiased; overflow-x: hidden; transition: background-color 0.3s, color 0.3s; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        svg { max-width: 100%; max-height: 100%; }
+        
+        /* Typography */
+        .text-yellow { color: #FFD500; }
+        .text-gray { color: var(--text-muted); }
+        .text-dark-gray { color: var(--text-dark-gray); }
+        .text-center { text-align: center; }
+        
+        /* Layout Utilities */
+        .container { max-width: 1600px; margin: 0 auto; padding: 0 48px; }
+        .flex { display: flex; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-col { flex-direction: column; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .gap-6 { gap: 24px; }
+        .gap-8 { gap: 32px; }
+        .w-full { width: 100%; }
+        .h-full { height: 100%; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        
+        /* Buttons */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: all 0.2s; border: none; }
+        .btn-primary { background: #FFD500; color: black; padding: 10px 20px; font-size: 14px; }
+        .btn-primary:hover { background: #facc15; }
+        .btn-outline { background: transparent; border: 1px solid var(--btn-outline-border); color: var(--btn-outline-color); padding: 10px 20px; font-size: 14px; }
+        .btn-outline:hover { background: var(--btn-outline-hover-bg); }
+        .btn-icon { padding: 10px; color: var(--btn-icon-color); border: 1px solid var(--btn-icon-border); border-radius: 50%; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .btn-icon:hover { color: var(--btn-icon-hover-color); border-color: var(--btn-icon-hover-color); }
+        .btn-icon svg { width: 16px; height: 16px; }
+        
+        /* Navbar */
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 20px 48px; border-bottom: 1px solid var(--border-color); background: var(--navbar-bg); position: relative; z-index: 50; transition: background-color 0.3s, border-color 0.3s; }
+        .nav-logo { display: flex; align-items: center; gap: 12px; font-size: 24px; font-weight: 700; color: var(--text-color); letter-spacing: -0.02em; }
+        .nav-logo svg { width: 32px; height: 32px; color: #FFD500; }
+        .nav-logo .tagline { font-size: 10px; color: var(--text-dark-gray); font-weight: 500; display: block; margin-top: -4px; letter-spacing: 0; }
+        .nav-links { display: flex; gap: 32px; font-size: 14px; font-weight: 500; color: var(--text-muted); }
+        .nav-links a { position: relative; padding: 8px 0; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text-color); }
+        .nav-links a.active { color: var(--text-color); }
+        .nav-links a.active::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px; background: #FFD500; }
+        .nav-actions { display: flex; align-items: center; gap: 16px; }
+        
+        /* Footer */
+        .footer { background: var(--navbar-bg); border-top: 1px solid var(--border-color); padding: 64px 48px 24px; margin-top: 64px; transition: background-color 0.3s, border-color 0.3s; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1.5fr; gap: 40px; margin-bottom: 64px; max-width: 1600px; margin-left: auto; margin-right: auto; }
+        .footer-col h3 { color: var(--text-color); font-size: 14px; font-weight: 700; margin-bottom: 24px; }
+        .footer-col ul { display: flex; flex-direction: column; gap: 12px; }
+        .footer-col a { color: var(--text-muted); font-size: 13px; transition: color 0.2s; }
+        .footer-col a:hover { color: #FFD500; }
+        .footer-logo { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 16px; color: var(--text-color); }
+        .footer-logo svg { width: 24px; height: 24px; color: #FFD500; }
+        .footer-desc { color: var(--text-dark-gray); font-size: 13px; line-height: 1.6; max-width: 250px; }
+        .footer-contact { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
+        .footer-contact svg { width: 16px; height: 16px; color: var(--text-dark-gray); }
+        .footer-social { display: flex; gap: 16px; margin-top: 24px; }
+        .footer-social a { color: var(--text-dark-gray); transition: color 0.2s; }
+        .footer-social a:hover { color: #FFD500; }
+        .footer-social svg { width: 20px; height: 20px; }
+        .footer-bottom { border-top: 1px solid var(--border-color); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; color: var(--text-dark-gray); font-size: 12px; max-width: 1600px; margin: 0 auto; }
+        .footer-bottom-links { display: flex; gap: 24px; }
+        
+        /* User Profile in Navbar (for logged in states) */
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border-color); }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-size: 13px; font-weight: 600; color: var(--text-color); }
+        .user-role { font-size: 11px; color: var(--text-dark-gray); }
+
+        /* Notification Dropdown */
+        .notif-bell-wrap { position: relative; cursor: pointer; }
+        .notif-bell { background: transparent; color: var(--text-muted); cursor: pointer; transition: color 0.2s; }
+        .notif-bell:hover { color: #FFD500; }
+        .notif-bell svg { width: 20px; height: 20px; }
+        .notif-badge { position: absolute; top: 0; right: 0; background: #ef4444; color: white; font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 10px; border: 2px solid var(--bg-color); }
+        
+        .notif-dropdown { position: absolute; top: calc(100% + 12px); right: -10px; width: 340px; background: rgba(10, 10, 10, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 213, 0, 0.2); border-radius: 12px; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 100; overflow: hidden; }
+        .notif-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        
+        .notif-header { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; justify-content: space-between; align-items: center; }
+        .notif-title { font-size: 14px; font-weight: 700; color: white; display: flex; align-items: center; gap: 8px; }
+        .notif-mark-read { font-size: 12px; color: #FFD500; cursor: pointer; font-weight: 600; }
+        .notif-mark-read:hover { text-decoration: underline; }
+        
+        .notif-list { max-height: 320px; overflow-y: auto; }
+        .notif-list::-webkit-scrollbar { width: 4px; }
+        .notif-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        
+        .notif-item { padding: 16px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.03); display: flex; gap: 12px; transition: background 0.2s; cursor: pointer; position: relative; }
+        .notif-item:hover { background: rgba(255, 255, 255, 0.03); }
+        .notif-item.unread::before { content: ''; position: absolute; left: 8px; top: 24px; width: 6px; height: 6px; border-radius: 50%; background: #FFD500; }
+        
+        .notif-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .notif-icon.info { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .notif-icon.success { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .notif-icon.warning { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .notif-icon.critical { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .notif-icon svg { width: 18px; height: 18px; }
+        
+        .notif-content { display: flex; flex-direction: column; gap: 4px; }
+        .notif-text { font-size: 13px; color: #e5e7eb; line-height: 1.4; }
+        .notif-time { font-size: 11px; color: #6b7280; font-weight: 500; }
+        
+        .notif-footer { padding: 12px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; }
+        .notif-view-all { background: transparent; border: none; color: #9ca3af; font-size: 13px; font-weight: 600; cursor: pointer; transition: color 0.2s; width: 100%; padding: 8px; border-radius: 6px; }
+        .notif-view-all:hover { background: rgba(255, 255, 255, 0.03); color: white; }
+
+        /* Unified Light Mode Stylesheet Overrides */
+        html.light-theme,
+        html.light-theme body,
+        body.light-theme {
+            background-color: var(--bg-color) !important;
+            background: var(--bg-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Hero Area Overrides on Welcome Page */
+        html.light-theme main > div[style*="background"] {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+        
+        html.light-theme .hero-bg img {
+            opacity: 0.25 !important;
+        }
+        
+        html.light-theme .ai-label {
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.6) !important;
+        }
+        
+        html.light-theme .detect-label {
+            background-color: rgba(255, 255, 255, 0.95) !important;
+            color: #b28000 !important;
+            border-color: #FFD500 !important;
+        }
+        
+        html.light-theme .detect-box {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .trust-badge {
+            color: #374151 !important;
+        }
+        
+        html.light-theme #upload-hint {
+            color: #4b5563 !important;
+        }
+
+        /* Sidebar & Sidebar components */
+        html.light-theme .sidebar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-nav .nav-item.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            font-weight: 700 !important;
+            border-left-color: #FFD500 !important;
+        }
+        
+        html.light-theme .sidebar-premium {
+            background: linear-gradient(135deg, rgba(255, 213, 0, 0.15) 0%, rgba(255, 213, 0, 0.03) 100%) !important;
+            border: 1px solid rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .sidebar-premium h4 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .sidebar-premium p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang {
+            border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .sidebar-lang:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .nav-divider {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Topbar and Header Layouts */
+        html.light-theme .topbar {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .topbar-title,
+        html.light-theme .topbar h2,
+        html.light-theme .topbar h1 {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .topbar-sub {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .search-bar {
+            background: rgba(0, 0, 0, 0.03) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .search-bar svg {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .search-bar input {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .search-bar input::placeholder {
+            color: #94a3b8 !important;
+        }
+        
+        /* Main Content Container wrappers */
+        html.light-theme .main-area,
+        html.light-theme .dashboard-layout,
+        html.light-theme .result-layout,
+        html.light-theme .maint-layout,
+        html.light-theme .dashboard-content,
+        html.light-theme .content-scrollable,
+        html.light-theme .main-scrollable {
+            background: var(--bg-color) !important;
+            background-color: var(--bg-color) !important;
+        }
+
+        /* Headings & Text */
+        html.light-theme h1,
+        html.light-theme h2,
+        html.light-theme h3,
+        html.light-theme h4,
+        html.light-theme h5,
+        html.light-theme h6,
+        html.light-theme .page-header h1,
+        html.light-theme .header-left h1,
+        html.light-theme .topbar-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .text-muted,
+        html.light-theme .text-gray,
+        html.light-theme .stat-title,
+        html.light-theme .kpi-lbl,
+        html.light-theme .control-lbl,
+        html.light-theme .meta-label,
+        html.light-theme .in-lbl,
+        html.light-theme .chip-label,
+        html.light-theme .pci-label,
+        html.light-theme .field-label,
+        html.light-theme .header-left p,
+        html.light-theme .loc-lbl {
+            color: #4b5563 !important;
+        }
+
+        /* Cards & Panels */
+        html.light-theme .card,
+        html.light-theme .panel,
+        html.light-theme .cc-panel,
+        html.light-theme .kpi-card,
+        html.light-theme .stat-card,
+        html.light-theme .auth-item,
+        html.light-theme .staff-item,
+        html.light-theme .insight-box,
+        html.light-theme .recom-box,
+        html.light-theme .detection-item,
+        html.light-theme .gov-logos,
+        html.light-theme .modal-box,
+        html.light-theme .card-wrap,
+        html.light-theme .auth-badge,
+        html.light-theme .bottom-flow-wrap,
+        html.light-theme .info-card,
+        html.light-theme .upload-card,
+        html.light-theme .demo-badge,
+        html.light-theme .v-hist-item,
+        html.light-theme .v-chart-card {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+        }
+        
+        html.light-theme .card-title,
+        html.light-theme .panel-title,
+        html.light-theme .cc-title,
+        html.light-theme .modal-title,
+        html.light-theme .auth-name,
+        html.light-theme .staff-name,
+        html.light-theme .meta-value,
+        html.light-theme .pci-number,
+        html.light-theme .chip-value,
+        html.light-theme .in-val:not(.red),
+        html.light-theme .stat-value,
+        html.light-theme .kpi-val:not(.red),
+        html.light-theme .det-label,
+        html.light-theme .loc-title,
+        html.light-theme .flow-step-lbl,
+        html.light-theme .db-title-col h2,
+        html.light-theme .metric-val:not(.red),
+        html.light-theme .v-hist-title,
+        html.light-theme .v-gauge-text span[style*="color: var(--text-color)"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .loc-val,
+        html.light-theme .summary-item .val,
+        html.light-theme .flow-step-sub,
+        html.light-theme .v-hist-sub {
+            color: #374151 !important;
+        }
+
+        /* KPI / Widget Indicators styling overrides */
+        html.light-theme .kpi-icon,
+        html.light-theme .stat-icon,
+        html.light-theme .auth-icon:not(.orange):not(.blue) {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .kpi-icon.red {
+            background: rgba(239, 68, 68, 0.1) !important;
+            color: #ef4444 !important;
+        }
+        
+        html.light-theme .kpi-card.critical {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+        
+        html.light-theme .insight-box.warning {
+            background: rgba(239, 68, 68, 0.03) !important;
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        /* Forms, inputs, select selectors */
+        html.light-theme select,
+        html.light-theme input[type="text"],
+        html.light-theme input[type="password"],
+        html.light-theme input[type="email"],
+        html.light-theme textarea,
+        html.light-theme .select-staff,
+        html.light-theme .field-input,
+        html.light-theme .field-textarea,
+        html.light-theme .field-select,
+        html.light-theme .form-input,
+        html.light-theme .input-field {
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme select:focus,
+        html.light-theme input[type="text"]:focus,
+        html.light-theme textarea:focus,
+        html.light-theme .select-staff:focus,
+        html.light-theme .field-input:focus,
+        html.light-theme .field-textarea:focus,
+        html.light-theme .field-select:focus,
+        html.light-theme .form-input:focus,
+        html.light-theme .input-field:focus {
+            border-color: #FFD500 !important;
+            box-shadow: 0 0 0 2px rgba(255, 213, 0, 0.2) !important;
+        }
+
+        /* Tables layout override styling */
+        html.light-theme table th {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+            color: #4b5563 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme table td {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            color: #374151 !important;
+        }
+        
+        html.light-theme table tr:hover td {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme td .td-scan div div {
+            color: #111827 !important;
+        }
+
+        /* Lists & Items (Request queues, timelines, staff list) */
+        html.light-theme .req-item {
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .req-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .req-item.active {
+            background: rgba(255, 213, 0, 0.08) !important;
+        }
+        
+        html.light-theme .req-id {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .req-loc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .cc-header {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-timeline-line {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .status-dot {
+            border-color: #ffffff !important;
+            background: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .status-node.active .status-dot {
+            background: #FFD500 !important;
+        }
+        
+        html.light-theme .status-node.active .status-desc {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .status-desc {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .status-time {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .status-node.pending-node .status-desc {
+            color: #9ca3af !important;
+        }
+        
+        html.light-theme .summary-item {
+            border-bottom-color: rgba(0, 0, 0, 0.05) !important;
+        }
+
+        /* Buttons & Actions in light theme */
+        html.light-theme .btn-reports,
+        html.light-theme .btn-outline,
+        html.light-theme .btn-back,
+        html.light-theme .zoom-tool {
+            color: #374151 !important;
+            border: 1px solid #cbd5e1 !important;
+            background: #ffffff !important;
+        }
+        
+        html.light-theme .btn-reports:hover,
+        html.light-theme .btn-outline:hover,
+        html.light-theme .btn-back:hover,
+        html.light-theme .zoom-tool:hover {
+            background: rgba(0, 0, 0, 0.04) !important;
+            color: #111827 !important;
+            border-color: #94a3b8 !important;
+        }
+        
+        html.light-theme .action-btn,
+        html.light-theme .panel-action,
+        html.light-theme .f-link {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .action-btn:hover,
+        html.light-theme .panel-action:hover,
+        html.light-theme .f-link:hover {
+            color: #ff9900 !important;
+        }
+        
+        html.light-theme .nav-badge-ai {
+            background: #b28000 !important;
+            color: white !important;
+        }
+
+        /* Maps overlays and items styling */
+        html.light-theme .map-container {
+            background: #e2e8f0 !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-svg,
+        html.light-theme .map-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .map-overlay {
+            background: linear-gradient(0deg, #ffffff 0%, transparent 40%) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .map-overlay-lbl div {
+            color: #111827 !important;
+        }
+
+        /* Upload and drop zones */
+        html.light-theme .scan-upload-zone,
+        html.light-theme .drop-zone,
+        html.light-theme .upload-drag-box,
+        html.light-theme .v-dropzone,
+        html.light-theme #panel-camera {
+            border: 2px dashed rgba(0, 0, 0, 0.15) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .scan-upload-zone:hover,
+        html.light-theme .drop-zone:hover,
+        html.light-theme .drop-zone.drag-over,
+        html.light-theme .upload-drag-box:hover,
+        html.light-theme .v-dropzone:hover,
+        html.light-theme #panel-camera:hover {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.04) !important;
+        }
+        
+        html.light-theme .scan-upload-zone div,
+        html.light-theme .drop-zone div:not(.format-badge),
+        html.light-theme .upload-drag-box span,
+        html.light-theme .v-dropzone div {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .scan-upload-zone #upload-prompt div:first-child,
+        html.light-theme .drop-zone div[style*="font-weight: 800"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .format-badge {
+            background: rgba(0, 0, 0, 0.05) !important;
+            border: 1px solid rgba(0, 0, 0, 0.1) !important;
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .step-num {
+            background: rgba(255, 213, 0, 0.15) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .demo-badge {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.2) !important;
+        }
+        
+        html.light-theme .v-progress {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* AI Assistant specific elements overrides */
+        html.light-theme .chat-box {
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            background: rgba(0, 0, 0, 0.01) !important;
+        }
+        
+        html.light-theme .chat-bubble {
+            background: #e5e7eb !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-bubble.ai {
+            background: rgba(255, 213, 0, 0.1) !important;
+            border: 1px solid rgba(255, 213, 0, 0.2) !important;
+            color: #111827 !important;
+        }
+        
+        html.light-theme .chat-input-wrap input {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #111827 !important;
+        }
+
+        /* Interactive metrics/buttons on Citizen panel */
+        html.light-theme .metric-btn-box {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+        }
+        
+        html.light-theme .metric-btn-box:hover {
+            background: rgba(0, 0, 0, 0.01) !important;
+            border-color: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .metric-btn-box.active {
+            background: rgba(255, 213, 0, 0.05) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .metric-val {
+            color: #111827 !important;
+        }
+
+        /* Modals and overlays overrides */
+        html.light-theme .modal-overlay {
+            background: rgba(0, 0, 0, 0.5) !important;
+        }
+        
+        html.light-theme .modal-box {
+            background: #ffffff !important;
+            border-color: rgba(255, 213, 0, 0.5) !important;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .modal-box p {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .modal-box span {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box span[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-box div[id^="rep-"] {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .modal-close {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .modal-close:hover {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .scan-active-line {
+            box-shadow: 0 0 10px #FFD500 !important;
+        }
+
+        /* Flow steps nodes styling */
+        html.light-theme .flow-step-icon {
+            background: #ffffff !important;
+            border: 1px solid rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .flow-steps::after {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Notifications & Notification list panel page overrides */
+        html.light-theme .notif-dropdown {
+            background: rgba(255, 255, 255, 0.98) !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .notif-header {
+            border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .notif-mark-read {
+            color: #b28000 !important;
+        }
+        
+        html.light-theme .notif-item {
+            border-bottom-color: rgba(0, 0, 0, 0.04) !important;
+        }
+        
+        html.light-theme .notif-item:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .notif-text {
+            color: #374151 !important;
+        }
+        
+        html.light-theme .notif-time {
+            color: #6b7280 !important;
+        }
+        
+        html.light-theme .notif-footer {
+            border-top-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .notif-view-all {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .notif-view-all:hover {
+            background: rgba(0, 0, 0, 0.02) !important;
+            color: #111827 !important;
+        }
+
+        /* Onboarding register pipeline specific rules */
+        html.light-theme .pipeline-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .pipeline-step {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .pipeline-step.active {
+            border-color: #FFD500 !important;
+            background: rgba(255, 213, 0, 0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.completed {
+            border-color: rgba(34,197,94,0.4) !important;
+            background: rgba(34,197,94,0.03) !important;
+        }
+        
+        html.light-theme .pipeline-step.pending .step-icon {
+            background: rgba(0, 0, 0, 0.05) !important;
+            color: #6b7280 !important;
+            border-color: rgba(0, 0, 0, 0.1) !important;
+        }
+        
+        html.light-theme .step-title {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .step-desc {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-tab.active {
+            background: #FFD500 !important;
+            color: black !important;
+        }
+        
+        html.light-theme .role-tab:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.02) !important;
+        }
+        
+        html.light-theme .pipeline-connector {
+            background: rgba(0, 0, 0, 0.08) !important;
+        }
+
+        /* Onboarding login overlay specific rules */
+        html.light-theme .defect-overlay-container {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.05) !important;
+        }
+        
+        html.light-theme .defect-road-img {
+            opacity: 0.85 !important;
+        }
+        
+        html.light-theme .defect-callout {
+            background: rgba(255, 255, 255, 0.95) !important;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
+        }
+        
+        html.light-theme .callout-sub {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .callout-patch,
+        html.light-theme .callout-crack {
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .callout-line:not(.line-pothole) {
+            background: rgba(0, 0, 0, 0.15) !important;
+        }
+        
+        html.light-theme .testi-card {
+            background: #ffffff !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .testi-quote,
+        html.light-theme .testi-name,
+        html.light-theme .testi-role {
+            color: #111827 !important;
+        }
+        
+        html.light-theme .testi-avatar {
+            background: #f3f4f6 !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-selector {
+            background: rgba(0, 0, 0, 0.02) !important;
+            border-color: rgba(0, 0, 0, 0.08) !important;
+        }
+        
+        html.light-theme .role-btn {
+            color: #4b5563 !important;
+        }
+        
+        html.light-theme .role-btn.active {
+            background: rgba(255, 213, 0, 0.2) !important;
+            color: #b28000 !important;
+            border-color: rgba(255, 213, 0, 0.4) !important;
+        }
+        
+        html.light-theme .role-btn:hover:not(.active) {
+            color: #111827 !important;
+            background: rgba(0, 0, 0, 0.03) !important;
+        }
+    </style>
+    <style>
+    body { background-color: #050505; }
+    
+    .dashboard-layout { display: flex; height: calc(100vh - 73px); overflow: hidden; }
+    
+
+    
+    /* Sidebar */
+    .sidebar { width: 220px; min-width: 220px; background: #0a0a0a; border-right: 1px solid rgba(255,255,255,0.06); display: flex; flex-direction: column; flex-shrink: 0; overflow: hidden; }
+
+    .sidebar-nav { padding: 12px 10px; flex-grow: 1; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #9ca3af; font-size: 13px; font-weight: 500; border-radius: 8px; transition: all 0.2s; cursor: pointer; position: relative; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: white; }
+    .nav-item.active { background: rgba(255,213,0,0.12); color: #FFD500; font-weight: 700; }
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; background: #ef4444; color: white; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 10px; }
+    .nav-badge.ai { background: #FFD500; color: black; }
+    .nav-divider { height: 1px; background: rgba(255,255,255,0.05); margin: 6px 10px; }
+
+    .sidebar-premium { margin: 10px; background: linear-gradient(135deg, rgba(255,213,0,0.12) 0%, rgba(255,213,0,0.02) 100%); border: 1px solid rgba(255,213,0,0.2); border-radius: 12px; padding: 14px; }
+    .sidebar-premium .crown { font-size: 18px; margin-bottom: 6px; display: block; }
+    .sidebar-premium h4 { color: white; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+    .sidebar-premium p { color: #9ca3af; font-size: 10px; line-height: 1.4; margin-bottom: 10px; }
+    .sidebar-premium .btn-upgrade { width: 100%; background: #FFD500; color: black; border: none; border-radius: 6px; padding: 7px 0; font-size: 11px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: background 0.2s; }
+    .sidebar-premium .btn-upgrade:hover { background: #facc15; }
+
+    .sidebar-lang { padding: 10px 16px 14px; border-top: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 8px; color: #9ca3af; font-size: 12px; cursor: pointer; transition: color 0.2s; }
+    .sidebar-lang:hover { color: white; }
+    .sidebar-lang svg { width: 16px; height: 16px; }
+
+    /* Main Area */
+    .main-area { flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; background: #050505; }
+    
+    /* Topbar */
+    .topbar { height: 64px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; padding: 0 32px; background: #0a0a0a; flex-shrink: 0; }
+    .search-bar { display: flex; align-items: center; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 16px; width: 320px; }
+    .search-bar svg { width: 16px; height: 16px; color: #6b7280; margin-right: 8px; }
+    .search-bar input { background: transparent; border: none; color: white; font-size: 13px; width: 100%; outline: none; font-family: 'Inter', sans-serif; }
+    
+    .topbar-actions { display: flex; align-items: center; gap: 16px; }
+
+    /* Dashboard Content */
+    .dashboard-content { flex-grow: 1; overflow-y: auto; padding: 32px; display: flex; flex-direction: column; gap: 24px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; }
+    .page-header h1 { font-size: 24px; font-weight: 700; color: white; }
+    .date-filter { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; color: #d1d5db; font-size: 13px; cursor: pointer; }
+    
+    /* Government Entity Logos */
+    .gov-logos { display: flex; align-items: center; gap: 24px; padding: 12px 24px; background: rgba(255,213,0,0.02); border: 1px solid rgba(255,213,0,0.1); border-radius: 12px; }
+    .gov-logo-item { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #9ca3af; }
+    .gov-logo-item svg { width: 24px; height: 24px; color: #FFD500; }
+
+    /* Stats Grid */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .stat-card { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; display: flex; align-items: flex-start; justify-content: space-between; }
+    .stat-info { display: flex; flex-direction: column; }
+    .stat-title { color: #9ca3af; font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+    .stat-value { color: white; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+    .stat-trend { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
+    .trend-up { color: #10b981; }
+    .trend-down { color: #ef4444; }
+    .stat-icon { width: 40px; height: 40px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: #9ca3af; }
+    
+    /* Layout Main Grid */
+    .main-grid { display: grid; grid-template-columns: 2fr 1.1fr; gap: 24px; }
+    .panel { background: #0a0a0a; border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 24px; display: flex; flex-direction: column; }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .panel-title { color: white; font-size: 16px; font-weight: 700; }
+    .panel-action { color: #FFD500; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Line Chart Panel */
+    .line-chart-box { height: 220px; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 24px; position: relative; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .chart-y-axis { position: absolute; left: 0; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; font-size: 10px; color: #6b7280; }
+    .chart-bars-wrap { display: flex; width: 100%; justify-content: space-around; height: 100%; padding-left: 24px; align-items: flex-end; }
+    .chart-bar-container { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 8px; width: 40px; }
+    .chart-bar-fill { width: 8px; background: linear-gradient(180deg, #FFD500 0%, transparent 100%); border-radius: 4px 4px 0 0; transition: height 1s; }
+    .chart-bar-lbl { font-size: 10px; color: #6b7280; }
+    
+    /* AI Assistant Chat Panel */
+    .ai-assistant { flex-grow: 1; }
+    .chat-box { border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; background: rgba(0,0,0,0.2); padding: 16px; display: flex; flex-direction: column; gap: 12px; height: 240px; overflow-y: auto; margin-bottom: 12px; }
+    .chat-msg { display: flex; gap: 12px; align-items: flex-start; }
+    .chat-avatar { width: 24px; height: 24px; border-radius: 50%; background: #FFD500; display: flex; align-items: center; justify-content: center; color: black; font-size: 10px; font-weight: 800; flex-shrink: 0; }
+    .chat-avatar.user { background: #3b82f6; color: white; }
+    .chat-bubble { padding: 8px 12px; border-radius: 8px; font-size: 12px; color: #d1d5db; line-height: 1.4; max-width: 80%; background: rgba(255,255,255,0.05); }
+    .chat-bubble.ai { background: rgba(255,213,0,0.05); border: 1px solid rgba(255,213,0,0.1); }
+    
+    .chat-input-wrap { display: flex; gap: 8px; }
+    .chat-input-wrap input { flex-grow: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 8px 12px; color: white; font-size: 12px; outline: none; }
+    .chat-input-wrap button { background: #FFD500; color: black; border: none; padding: 8px 16px; font-size: 12px; font-weight: 700; border-radius: 6px; cursor: pointer; }
+
+    /* Nearest Authorities List */
+    .authority-list { display: flex; flex-direction: column; gap: 12px; }
+    .auth-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; }
+    .auth-left { display: flex; align-items: center; gap: 12px; }
+    .auth-icon { width: 32px; height: 32px; background: rgba(255,213,0,0.05); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #FFD500; }
+    .auth-icon svg { width: 18px; height: 18px; }
+    .auth-name { font-size: 13px; font-weight: 600; color: white; }
+    .auth-dist { font-size: 11px; color: #6b7280; }
+    .auth-status { font-size: 11px; color: #10b981; font-weight: 700; }
+
+    /* QR Code & Mobile App Banner */
+    .qr-banner { background: linear-gradient(90deg, rgba(255,213,0,0.05) 0%, rgba(255,213,0,0.01) 100%); border: 1px solid rgba(255,213,0,0.2); border-radius: 12px; padding: 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .qr-left { display: flex; align-items: center; gap: 16px; }
+    .qr-code-box { width: 80px; height: 80px; background: white; border-radius: 8px; padding: 8px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .qr-code-box img { width: 100%; height: 100%; }
+    .qr-text h4 { color: white; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .qr-text p { color: #9ca3af; font-size: 12px; line-height: 1.4; }
+    .btn-qr { background: #FFD500; color: black; font-size: 12px; font-weight: 700; padding: 8px 16px; border: none; border-radius: 6px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+
+    /* Table */
+    .table-container { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); color: #6b7280; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    td { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d1d5db; font-size: 13px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    .td-scan { display: flex; align-items: center; gap: 12px; }
+    .td-img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
+    .badge-status { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; }
+    .badge-poor { background: rgba(239,68,68,0.2); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-fair { background: rgba(245,158,11,0.2); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-good { background: rgba(16,185,129,0.2); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    
+    .action-btn { color: #FFD500; background: transparent; border: none; cursor: pointer; font-size: 13px; font-weight: 600; }
+
+    /* Modal Styles */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: #0a0a0a; border: 1px solid rgba(255,213,0,0.3); border-radius: 16px; padding: 32px; width: 500px; max-width: 90%; box-shadow: 0 0 30px rgba(255,213,0,0.15); display: flex; flex-direction: column; gap: 20px; position: relative; }
+    .modal-title { font-size: 20px; font-weight: 800; color: white; display: flex; align-items: center; gap: 12px; }
+    .modal-title svg { color: #FFD500; width: 24px; height: 24px; }
+    .modal-close { position: absolute; top: 20px; right: 20px; color: #6b7280; cursor: pointer; transition: color 0.2s; background: none; border: none; }
+    .modal-close:hover { color: white; }
+    .modal-close svg { width: 20px; height: 20px; }
+    
+    .scan-upload-zone { border: 2px dashed rgba(255,255,255,0.1); border-radius: 12px; padding: 40px 24px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; min-height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .scan-upload-zone:hover { border-color: #FFD500; background: rgba(255,213,0,0.02); }
+    .scan-upload-zone svg { width: 48px; height: 48px; color: #FFD500; margin-bottom: 16px; }
+    .scan-active-line { position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: #FFD500; box-shadow: 0 0 10px #FFD500; display: none; }
+    
+    @keyframes scanAnim {
+        0% { top: 0%; }
+        50% { top: 100%; }
+        100% { top: 0%; }
+    }
+</style>
+</head>
+<body>
+        <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <img src="../images/logo.png" alt="RoadHealth AI Logo" style="height: 36px; width: auto; object-fit: contain;">
+            <div>
+                RoadHealth AI
+                <span class="tagline">AI-Powered Pavement Intelligence</span>
+            </div>
+        </div>
+        
+        <div class="nav-links">
+            <a href="../index.html" class="">Home</a>
+            <a href="../features/index.html" class="">Features</a>
+            <a href="../how-it-works/index.html" class="">How It Works</a>
+            <a href="../lidar-live/index.html" class="">Dashboard</a>
+            <a href="../pricing/index.html" class="">Pricing</a>
+            <a href="../about/index.html" class="">About Us</a>
+            <a href="../contact/index.html" class="">Contact</a>
+        </div>
+        
+        <div class="nav-actions">
+            <button class="btn-icon" id="theme-toggle" title="Toggle Light/Dark Theme">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+            </button>
+            
+                            <!-- Logged out state -->
+                <button class="btn btn-outline" onclick="window.location.href='/login';">Login</button>
+                <button class="btn btn-primary" onclick="window.location.href='/register';">
+                    Get Started
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+                    </div>
+    </nav>
+    
+    <main>
+        <div class="dashboard-layout">
+    <!-- Sidebar -->
+    <!-- Sidebar -->
+<aside class="sidebar">
+    <!-- Nav -->
+    <nav class="sidebar-nav">
+        <a href="../lidar-live/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+            Dashboard
+        </a>
+        <a href="../lidar-live/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+            Upload &amp; Analyze
+        </a>
+        <a href="../lidar-live/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+            Live LiDAR HUD
+        </a>
+        <a href="../lidar-live/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            Analysis History
+        </a>
+        <a href="../lidar-live/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path></svg>
+            Road Network
+        </a>
+        <a href="/notifications" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+            Notifications
+        </a>
+        <a href="/dashboard/report-export" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            Reports &amp; Exports
+        </a>
+        
+        
+                
+                
+        <a href="../contact/index.html" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+            Authorities &amp; Contact
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a href="../ai-chat/index.html" class="nav-item active" style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+            AI Assistant
+            <span class="nav-badge ai">AI</span>
+        </a>
+        <a href="/settings" class="nav-item " style="text-decoration:none;">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            Settings
+        </a>
+        <div class="nav-item" onclick="alert('Help &amp; Support coming soon!')">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            Help &amp; Support
+        </div>
+    </nav>
+
+    <!-- Go Premium Card -->
+    <div class="sidebar-premium" style="margin:10px;background:linear-gradient(135deg,rgba(255,213,0,0.12) 0%,rgba(255,213,0,0.02) 100%);border:1px solid rgba(255,213,0,0.2);border-radius:12px;padding:14px;">
+        <span style="font-size:18px;margin-bottom:6px;display:block;">👑</span>
+        <h4 style="color:white;font-size:12px;font-weight:800;margin-bottom:4px;margin-top:0;">Go Premium</h4>
+        <p style="color:#9ca3af;font-size:10px;line-height:1.4;margin-bottom:10px;margin-top:0;">Unlock advanced analytics, priority support &amp; more.</p>
+        <button style="width:100%;background:#FFD500;color:black;border:none;border-radius:6px;padding:7px 0;font-size:11px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="alert('Subscription gateway coming soon!')">
+            Upgrade Now
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+        </button>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="sidebar-lang">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:16px;height:16px;flex-shrink:0;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path></svg>
+        English
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width:12px;height:12px;margin-left:auto;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+    </div>
+</aside>
+
+    <!-- Main Content Area -->
+    <main class="main-area">
+        <!-- Topbar -->
+        <header class="topbar">
+            <div class="search-bar">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" placeholder="Search analyses, locations, reports..." />
+            </div>
+            
+            <div class="topbar-actions">
+                <button class="btn-primary" id="btn-new-analysis" style="padding: 8px 16px; display: flex; align-items: center; gap: 8px; background: #FFD500; color: black; border: none; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 16px; height: 16px;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                    New Analysis
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <div class="dashboard-content" style="padding: 0;">
+            <!-- AI Assistant Chat Panel Full Screen -->
+            <div class="panel ai-assistant" style="height: 100%; border: none; border-radius: 0;">
+                <div class="panel-header" style="border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 20px;">
+                    <div class="panel-title" style="font-size: 20px;">RoadHealth AI Assistant</div>
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" style="width: 24px; height: 24px; color: #FFD500;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                </div>
+                
+                <div class="chat-box" style="height: 100%; max-height: calc(100vh - 230px); background: transparent; border: none;">
+                    <div class="chat-msg">
+                        <div class="chat-avatar">AI</div>
+                        <div class="chat-bubble ai">Hello User! I can help you query pavement condition details. Ask me anything.</div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-wrap" style="margin-top: 20px;">
+                    <input type="text" placeholder="Ask AI Assistant..." style="font-size: 14px; padding: 12px 16px;" />
+                    <button style="padding: 12px 24px; font-size: 14px;">Send</button>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // ----------------------------------------------------
+    // AI CHAT BOT INTERACTION
+    // ----------------------------------------------------
+    const chatInput = document.querySelector('.chat-input-wrap input');
+    const sendBtn = document.querySelector('.chat-input-wrap button');
+    const chatBody = document.querySelector('.chat-box');
+
+    function appendMessage(sender, text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'chat-msg';
+        
+        const isUser = sender === 'user';
+        
+        msgDiv.innerHTML = `
+            <div class="chat-avatar${isUser ? ' user' : ''}">
+                ${isUser ? 'U' : 'AI'}
+            </div>
+            <div class="chat-bubble${isUser ? ' user' : ' ai'}">
+                ${text}
+            </div>
+        `;
+        chatBody.appendChild(msgDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    // CSRF token setup
+    const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').getAttribute('content') : '';
+
+    async function handleSend() {
+        const text = chatInput.value.trim();
+        if (!text) return;
+        
+        appendMessage('user', text);
+        chatInput.value = '';
+        
+        // Add typing indicator
+        const typingId = 'typing-' + Date.now();
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chat-msg';
+        typingDiv.id = typingId;
+        typingDiv.innerHTML = `
+            <div class="chat-avatar">AI</div>
+            <div class="chat-bubble ai">Thinking...</div>
+        `;
+        chatBody.appendChild(typingDiv);
+        chatBody.scrollTop = chatBody.scrollHeight;
+        
+        try {
+            const response = await fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken || ''
+                },
+                body: JSON.stringify({ query: text })
+            });
+            
+            const data = await response.json();
+            
+            // Remove typing indicator
+            const typingEl = document.getElementById(typingId);
+            if (typingEl) typingEl.remove();
+            
+            // Format markdown-like bold (**) if any
+            let formattedResponse = (data.response || 'No response.').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            appendMessage('ai', formattedResponse);
+        } catch (error) {
+            const typingEl = document.getElementById(typingId);
+            if (typingEl) typingEl.remove();
+            appendMessage('ai', 'Error connecting to the AI Assistant. Please ensure the backend is running.');
+        }
+    }
+
+    if (sendBtn && chatInput) {
+        sendBtn.addEventListener('click', handleSend);
+        chatInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') handleSend();
+        });
+    }
+});
+</script>
+    </main>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            if (themeToggle) {
+                // Update SVG icon based on current theme
+                const updateIcon = () => {
+                    const isLight = document.documentElement.classList.contains('light-theme') || document.body.classList.contains('light-theme');
+                    themeToggle.innerHTML = isLight 
+                        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <circle cx="12" cy="12" r="5"></circle>
+                            <line x1="12" y1="1" x2="12" y2="3"></line>
+                            <line x1="12" y1="21" x2="12" y2="23"></line>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                            <line x1="1" y1="12" x2="3" y2="12"></line>
+                            <line x1="21" y1="12" x2="23" y2="12"></line>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                        </svg>` // Sun icon
+                        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                        </svg>`; // Moon icon
+                };
+
+                // Initialize state from documentElement class (applied by head script)
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-theme');
+                    updateIcon();
+                }
+
+                themeToggle.addEventListener('click', function () {
+                    document.documentElement.classList.toggle('light-theme');
+                    document.body.classList.toggle('light-theme');
+                    const currentTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+                    localStorage.setItem('theme', currentTheme);
+                    updateIcon();
+                    
+                    // Dispatch a global event so that child views can update their theme states if needed
+                    window.dispatchEvent(new Event('themeChanged'));
+                });
+            }
+        });
+    </script>
+    </body>
+</html>
