@@ -1,13 +1,13 @@
-# Datasets & raw imagery
-data/
-dataset/
-datasets/
-dataset_11k_yolo4class/
-rdd_yolo_dataset/
-extracted_images/
-hard_negatives/
-training_data/
-third_party/
+# Datasets & raw imagery (anchored at repo root so src/data/ is tracked!)
+/data/
+/dataset/
+/datasets/
+/dataset_11k_yolo4class/
+/rdd_yolo_dataset/
+/extracted_images/
+/hard_negatives/
+/training_data/
+/third_party/
 
 # Model weights & checkpoints (excluded from Git; see MODEL_CHANGELOG.md)
 *.pth
