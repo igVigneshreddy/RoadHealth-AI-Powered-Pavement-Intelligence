@@ -1,0 +1,61 @@
+# Datasets & raw imagery
+data/
+dataset/
+datasets/
+dataset_11k_yolo4class/
+rdd_yolo_dataset/
+extracted_images/
+hard_negatives/
+training_data/
+third_party/
+
+# Model weights & checkpoints (excluded from Git; see MODEL_CHANGELOG.md)
+*.pth
+*.pt
+*.onnx
+*.safetensors
+checkpoints/
+
+# Generated outputs, debug reports & caches
+outputs/
+reports/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments & secrets
+venv/
+.venv/
+env/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Private patent / disclosure Word & PDF exports
+*.docx
+*.pdf
+
+# Laravel / Node build & runtime files inside ROADHEALTH_AI
+ROADHEALTH_AI/vendor/
+ROADHEALTH_AI/node_modules/
+ROADHEALTH_AI/public/build/
+ROADHEALTH_AI/public/hot
+ROADHEALTH_AI/public/storage
+ROADHEALTH_AI/storage/*.key
+ROADHEALTH_AI/storage/logs/
+ROADHEALTH_AI/storage/framework/
+ROADHEALTH_AI/storage/app/public/
+ROADHEALTH_AI/database/database.sqlite
+ROADHEALTH_AI/python-api/venv/
+ROADHEALTH_AI/python-api/rl_experience_buffer.jsonl
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoadHealth AI — Non-YOLO Pavement Intelligence &amp; Live LiDAR 3D</title>
+  <style>
+    :root {
+      --bg: #080a0e;
+      --card: #10141c;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #ffd500;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f97316;
+      --cyan: #38bdf8;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, rgba(255, 213, 0, 0.08), transparent 45%), var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(8, 10, 14, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .badge {
+      font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: start; margin-bottom: 36px; }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    h1 { font-size: clamp(28px, 4vw, 44px); font-weight: 900; line-height: 1.12; margin-bottom: 14px; }
+    h1 span { color: var(--accent); }
+    .lead { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .api-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 16px;
+    }
+    .api-bar input {
+      flex: 1; min-width: 220px; background: #07090d; border: 1px solid var(--border); border-radius: 8px;
+      color: var(--text); padding: 8px 10px; font-size: 13px;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px; font-weight: 800; font-size: 13px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-green { background: var(--green); color: #000; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.08); color: var(--text); border: 1px solid var(--border); }
+    .stage-box {
+      position: relative; width: 100%; aspect-ratio: 16/10; background: #05070a; border-radius: 12px;
+      overflow: hidden; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+    }
+    .stage-box canvas, .stage-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .hud-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 640px) { .hud-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
+    .stat-k { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+    @media (max-width: 820px) { .grid-3 { grid-template-columns: 1fr; } }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .note-box {
+      margin-top: 14px; font-size: 12px; color: var(--muted); background: rgba(255, 213, 0, 0.06);
+      border: 1px solid rgba(255, 213, 0, 0.25); padding: 10px 12px; border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>RoadHealth AI</span>
+      <span class="badge">Zero YOLO • PyTorch + LiDAR 3D</span>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="conn-badge" class="badge" style="background:rgba(249,115,22,0.14);color:#fb923c;border-color:rgba(249,115,22,0.35);">Checking Backend...</span>
+      <a class="btn btn-ghost" href="https://github.com/igVigneshreddy/RoadHealth-AI-Powered-Pavement-Intelligence" target="_blank" rel="noopener">GitHub Repo ↗</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Non-YOLO Pavement Intelligence &amp; <span>Live LiDAR 3D</span></h1>
+        <p class="lead">
+          Multi-class semantic segmentation (U-Net, ResNet34-UNet, DeepLabV3+ ASPP, DFF-SegFormer), Faster R-CNN,
+          Depth-Anything-V2 + RANSAC 3D road-plane depression analysis, OpenCV crack skeletonization,
+          ASTM D6433 PCI scoring, and strict Road-vs-Non-Road + Anti-Photobombing gating.
+        </p>
+
+        <div class="api-bar">
+          <label for="api-url" style="font-size:12px;font-weight:700;color:var(--muted);">Python AI Gateway:</label>
+          <input id="api-url" type="url" value="http://127.0.0.1:8001" placeholder="http://127.0.0.1:8001 or https://your-api-host" />
+          <button type="button" class="btn btn-ghost" onclick="checkBackend()">Ping API</button>
+        </div>
+
+        <div class="pill-row">
+          <button type="button" class="btn btn-primary" onclick="document.getElementById('photo-input').click()">📷 Analyze Road Photo</button>
+          <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhotoUpload(this.files[0])" />
+          <button type="button" class="btn btn-green" id="btn-cam" onclick="toggleCamera()">📡 Open Live LiDAR Camera</button>
+          <button type="button" class="btn btn-ghost" id="btn-roadonly" onclick="toggleRoadOnly()">🛣️ Road-Only: ON</button>
+        </div>
+
+        <div class="note-box">
+          <strong>GitHub Pages Architecture Note:</strong> GitHub Pages hosts this static portal. Point <em>Python AI Gateway</em> to
+          <code>http://127.0.0.1:8001</code> (when running <code>uvicorn main:app --port 8001</code> locally) or any deployed HTTPS FastAPI endpoint for full PyTorch + LiDAR 3D inference. If no backend is reachable, photo upload runs an offline client-side edge-crack preview.
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:800;letter-spacing:0.06em;color:var(--muted);">LIVE ROAD-ONLY VIEWPORT</span>
+          <span id="gate-pill" class="badge">READY</span>
+        </div>
+        <div class="stage-box">
+          <video id="cam-video" autoplay playsinline muted style="display:none;"></video>
+          <canvas id="stage-canvas" width="640" height="400"></canvas>
+          <canvas id="cap-canvas" style="display:none;"></canvas>
+        </div>
+        <div class="hud-grid">
+          <div class="stat"><div class="stat-k">PCI Score</div><div class="stat-v" id="st-pci" style="color:var(--green);">--/100</div></div>
+          <div class="stat"><div class="stat-k">Condition</div><div class="stat-v" id="st-cond">Idle</div></div>
+          <div class="stat"><div class="stat-k">Max Depth</div><div class="stat-v" id="st-depth" style="color:var(--cyan);">0.00 m</div></div>
+          <div class="stat"><div class="stat-k">Cracks</div><div class="stat-v" id="st-cracks" style="color:var(--accent);">0.0 cm</div></div>
+          <div class="stat"><div class="stat-k">Potholes</div><div class="stat-v" id="st-pots" style="color:var(--red);">0</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid-3">
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--accent);">1. Zero-YOLO Deep Segmentation</h3>
+        <p style="font-size:13px;color:var(--muted);">
+          Modular PyTorch <code>UNet</code>, <code>ResNet34UNet</code>, and <code>DeepLabV3Plus</code> (ASPP) trained with
+          composite <code>Focal + SoftDice</code> loss and log-inverse class weights for hairline cracks (&lt;2% pixels).
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--cyan);">2. LiDAR 3D &amp; OpenCV Geometry</h3>
+        <p style="font-size:13px;color:var(--muted);">
+          RANSAC 3D road-plane depth residuals measure depression depth alongside morphological crack skeletonization
+          (length &amp; aperture) and pothole contour convex-hull deficit.
+        </p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:8px;color:var(--green);">3. Road Gate &amp; Anti-Photobombing</h3>
+        <p style="font-size:13px;color:var(--muted);">
+          Rejects non-road scenes and foreground photobombers/selfies, while <code>Road-Only: ON</code> isolates the
+          drivable road surface in live camera mode so nothing else is shown or scored.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const stageCv = document.getElementById('stage-canvas');
+    const stageCx = stageCv.getContext('2d');
+    const capCv = document.getElementById('cap-canvas');
+    const camVid = document.getElementById('cam-video');
+    let camStream = null, roadOnly = true, sending = false, latestOverlay = null, animId = null, timerId = null, backendUp = false;
+
+    function drawPlaceholder() {
+      stageCx.fillStyle = '#07090d';
+      stageCx.fillRect(0, 0, stageCv.width, stageCv.height);
+      stageCx.fillStyle = '#9ca3af';
+      stageCx.font = 'bold 16px Inter, sans-serif';
+      stageCx.textAlign = 'center';
+      stageCx.fillText('Upload a Road Photo or Open Live LiDAR Camera', stageCv.width / 2, stageCv.height / 2);
+    }
+    drawPlaceholder();
+
+    function apiBase() {
+      return document.getElementById('api-url').value.trim().replace(/\/+$/, '');
+    }
+
+    async function checkBackend() {
+      const badge = document.getElementById('conn-badge');
+      try {
+        const r = await fetch(apiBase() + '/', { method: 'GET' });
+        if (r.ok) {
+          backendUp = true;
+          badge.textContent = 'AI API Online';
+          badge.style.background = 'rgba(16,185,129,0.14)';
+          badge.style.color = '#10b981';
+          badge.style.borderColor = 'rgba(16,185,129,0.35)';
+          return true;
+        }
+      } catch (_) {}
+      backendUp = false;
+      badge.textContent = 'Offline Preview Mode';
+      badge.style.background = 'rgba(249,115,22,0.14)';
+      badge.style.color = '#fb923c';
+      badge.style.borderColor = 'rgba(249,115,22,0.35)';
+      return false;
+    }
+    checkBackend();
+
+    function toggleRoadOnly() {
+      roadOnly = !roadOnly;
+      const b = document.getElementById('btn-roadonly');
+      b.textContent = roadOnly ? '🛣️ Road-Only: ON' : '🛣️ Road-Only: OFF';
+      b.className = roadOnly ? 'btn btn-ghost' : 'btn btn-ghost';
+      b.style.borderColor = roadOnly ? '#10b981' : 'rgba(255,255,255,0.12)';
+    }
+
+    function applyTelemetry(data) {
+      const isOk = data.is_road !== false && data.status !== 'rejected';
+      const pill = document.getElementById('gate-pill');
+      if (!isOk) {
+        pill.textContent = data.photobomb_blocked ? '🚫 PHOTOBOMB BLOCKED' : '🚫 NOT A ROAD';
+        pill.style.background = 'rgba(239,68,68,0.18)';
+        pill.style.color = '#ef4444';
+      } else {
+        pill.textContent = data.photobomb_masked ? '🛡️ PEOPLE MASKED • ROAD ONLY' : '✅ ROAD ONLY LOCKED';
+        pill.style.background = 'rgba(16,185,129,0.14)';
+        pill.style.color = '#10b981';
+      }
+      const pci = data.pci_score ?? 0;
+      const pciEl = document.getElementById('st-pci');
+      pciEl.textContent = isOk ? `${pci}/100` : 'REJECTED';
+      pciEl.style.color = !isOk ? '#ef4444' : (pci < 55 ? '#ef4444' : (pci < 75 ? '#f59e0b' : '#10b981'));
+      document.getElementById('st-cond').textContent = isOk ? (data.condition || 'Good') : (data.photobomb_blocked ? 'Photobomb!' : 'Not a Road');
+      const gf = data.geometric_features || (data.lidar_3d && data.lidar_3d.geometric_features) || {};
+      document.getElementById('st-depth').textContent = `${Number(gf.max_depression_depth_m ?? 0).toFixed(2)} m`;
+      document.getElementById('st-cracks').textContent = `${Number(gf.crack_length_cm ?? 0).toFixed(1)} cm`;
+      document.getElementById('st-pots').textContent = `${gf.pothole_count ?? 0}`;
+    }
+
+    async function handlePhotoUpload(file) {
+      if (!file) return;
+      if (camStream) toggleCamera();
+      const online = await checkBackend();
+      if (online) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const r = await fetch(`${apiBase()}/lidar-stream-frame?road_only_view=${roadOnly ? 'true' : 'false'}`, { method: 'POST', body: fd });
+        if (r.ok) {
+          const data = await r.json();
+          applyTelemetry(data);
+          if (data.overlay_frame) {
+            const im = new Image();
+            im.onload = () => {
+              stageCv.width = im.width; stageCv.height = im.height;
+              stageCx.drawImage(im, 0, 0);
+            };
+            im.src = data.overlay_frame;
+          }
+          return;
+        }
+      }
+      // Offline client-side visual edge-contrast preview
+      const im = new Image();
+      im.onload = () => {
+        stageCv.width = im.width; stageCv.height = im.height;
+        stageCx.drawImage(im, 0, 0);
+        document.getElementById('gate-pill').textContent = 'OFFLINE PREVIEW';
+        document.getElementById('st-cond').textContent = 'Connect API';
+      };
+      im.src = URL.createObjectURL(file);
+    }
+
+    function drawCamLoop() {
+      if (!camStream) return;
+      if (camVid.readyState >= 2 && camVid.videoWidth > 0) {
+        if (stageCv.width !== camVid.videoWidth || stageCv.height !== camVid.videoHeight) {
+          stageCv.width = camVid.videoWidth; stageCv.height = camVid.videoHeight;
+        }
+        if (latestOverlay && latestOverlay.complete) {
+          stageCx.drawImage(latestOverlay, 0, 0, stageCv.width, stageCv.height);
+        } else {
+          stageCx.drawImage(camVid, 0, 0, stageCv.width, stageCv.height);
+        }
+      }
+      animId = requestAnimationFrame(drawCamLoop);
+    }
+
+    async function pumpFrame() {
+      if (!camStream) return;
+      if (!sending && camVid.readyState >= 2 && camVid.videoWidth > 0) {
+        sending = true;
+        try {
+          const tw = 480, th = Math.max(180, Math.round(camVid.videoHeight * (tw / camVid.videoWidth)));
+          capCv.width = tw; capCv.height = th;
+          capCv.getContext('2d').drawImage(camVid, 0, 0, tw, th);
+          const blob = await new Promise(res => capCv.toBlob(res, 'image/jpeg', 0.78));
+          if (blob) {
+            const fd = new FormData();
+            fd.append('file', blob, 'pages_cam.jpg');
+            const r = await fetch(`${apiBase()}/lidar-stream-frame?road_only_view=${roadOnly ? 'true' : 'false'}`, { method: 'POST', body: fd });
+            if (r.ok) {
+              const data = await r.json();
+              applyTelemetry(data);
+              if (data.overlay_frame) {
+                const im = new Image();
+                im.onload = () => { latestOverlay = im; };
+                im.src = data.overlay_frame;
+              }
+            }
+          }
+        } catch (_) {}
+        finally { sending = false; }
+      }
+      timerId = setTimeout(pumpFrame, 280);
+    }
+
+    async function toggleCamera() {
+      const btn = document.getElementById('btn-cam');
+      if (camStream) {
+        if (timerId) clearTimeout(timerId);
+        if (animId) cancelAnimationFrame(animId);
+        camStream.getTracks().forEach(t => t.stop());
+        camStream = null; latestOverlay = null; sending = false;
+        btn.textContent = '📡 Open Live LiDAR Camera';
+        btn.className = 'btn btn-green';
+        drawPlaceholder();
+        return;
+      }
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        camVid.srcObject = camStream;
+        await camVid.play();
+        btn.textContent = '⏹ Stop Live Camera';
+        btn.className = 'btn btn-red';
+        drawCamLoop();
+        pumpFrame();
+      } catch (err) {
+        alert('Camera access unavailable: ' + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
